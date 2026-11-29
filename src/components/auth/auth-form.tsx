@@ -146,8 +146,15 @@ export function AuthForm({ mode, t, locale = "km", next, googleEnabled = false, 
         )}
 
         {telegramBot ? (
-          <div className="flex min-h-11 w-full items-center justify-center pt-0.5">
-            <div ref={tgContainer} className="flex items-center justify-center" />
+          <div className="group relative flex h-11 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-line-2 bg-white px-4 text-sm font-medium text-ink shadow-xs transition-colors hover:bg-paper">
+            <TelegramIcon />
+            <span>{locale === "km" ? "បន្តជាមួយ Telegram" : "Continue with Telegram"}</span>
+            <div
+              ref={tgContainer}
+              aria-label={locale === "km" ? "បន្តជាមួយ Telegram" : "Continue with Telegram"}
+              className="absolute inset-0 z-10 flex cursor-pointer items-center justify-center opacity-[0.001]"
+              style={{ transform: "scaleX(2.4) scaleY(1.4)" }}
+            />
           </div>
         ) : (
           <button
