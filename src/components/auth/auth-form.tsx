@@ -125,36 +125,38 @@ export function AuthForm({ mode, t, locale = "km", next, googleEnabled = false, 
 
       {socialNotice ? <p role="status" className="rounded-xl bg-[#FAF6EE] px-3.5 py-2.5 text-xs text-[#8E662C]">{socialNotice}</p> : null}
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="flex flex-col gap-2.5">
         {googleEnabled ? (
           <a
             href={`/api/auth/google${nextQ}`}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line-2 bg-white px-3 text-sm font-medium text-ink transition-colors hover:bg-paper"
+            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-line-2 bg-white px-4 text-sm font-medium text-ink shadow-xs transition-colors hover:bg-paper"
           >
             <GoogleIcon />
-            <span>Google</span>
+            <span>{locale === "km" ? "បន្តជាមួយ Google" : "Continue with Google"}</span>
           </a>
         ) : (
           <button
             type="button"
             onClick={() => setSocialNotice(locale === "km" ? "សូមកំណត់ GOOGLE_CLIENT_ID និង GOOGLE_CLIENT_SECRET ក្នុង .env.local ដើម្បីបើក Google Login។" : "Add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in .env.local to enable Google Login.")}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line-2 bg-white px-3 text-sm font-medium text-ink transition-colors hover:bg-paper"
+            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-line-2 bg-white px-4 text-sm font-medium text-ink shadow-xs transition-colors hover:bg-paper"
           >
             <GoogleIcon />
-            <span>Google</span>
+            <span>{locale === "km" ? "បន្តជាមួយ Google" : "Continue with Google"}</span>
           </button>
         )}
 
         {telegramBot ? (
-          <div ref={tgContainer} className="flex h-11 items-center justify-center overflow-hidden rounded-xl border border-line-2 bg-white" />
+          <div className="flex min-h-11 w-full items-center justify-center rounded-xl border border-line-2 bg-[#faf8f3]/60 px-3 py-1">
+            <div ref={tgContainer} className="flex items-center justify-center" />
+          </div>
         ) : (
           <button
             type="button"
             onClick={() => setSocialNotice(locale === "km" ? "សូមកំណត់ TELEGRAM_BOT_TOKEN និង TELEGRAM_BOT_USERNAME ក្នុង .env.local ដើម្បីបើក Telegram Login។" : "Add TELEGRAM_BOT_TOKEN & TELEGRAM_BOT_USERNAME in .env.local to enable Telegram Login.")}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line-2 bg-white px-3 text-sm font-medium text-ink transition-colors hover:bg-paper"
+            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-line-2 bg-white px-4 text-sm font-medium text-ink shadow-xs transition-colors hover:bg-paper"
           >
             <TelegramIcon />
-            <span>Telegram</span>
+            <span>{locale === "km" ? "បន្តជាមួយ Telegram" : "Continue with Telegram"}</span>
           </button>
         )}
       </div>

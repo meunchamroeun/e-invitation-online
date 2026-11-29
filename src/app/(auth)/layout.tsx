@@ -13,7 +13,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full opacity-40 blur-3xl"
           style={{ background: "radial-gradient(circle, #E9D5AD 0%, transparent 70%)" }}
         />
-        <div className="relative z-10 w-full" style={{ maxWidth: "410px" }}>
+        <div className="relative z-10 w-full" style={{ maxWidth: "430px" }}>
           <div className="mb-6 flex justify-center">
             <Link href="/" className="transition-opacity hover:opacity-80"><Logo /></Link>
           </div>
