@@ -80,7 +80,7 @@ export function AiFloatingAssistant({ locale }: { locale: "km" | "en" }) {
       <motion.button
         type="button"
         onClick={() => setOpen(true)}
-        whileHover={{ scale: 1.07, y: -2 }}
+        whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
         aria-label={L("បើកជំនួយការ AI", "Open AI Assistant")}
         title={L("ជំនួយការ AI", "AI Assistant")}

@@ -52,16 +52,16 @@ export default async function HomePage() {
           <div className="relative mx-auto h-[520px] w-full max-w-[520px] sm:h-[600px]">
             <div className="absolute inset-x-6 bottom-0 top-16 rounded-[3rem] bg-gradient-to-b from-[#F3EAD9] to-[#EADCC2]" />
             <div className="absolute inset-x-6 bottom-0 flex justify-center text-[#D9C49C]"><PrasatSilhouette width={460} /></div>
-            <div className="absolute left-0 top-24 hidden rotate-[-7deg] animate-float sm:block" style={{ ["--r" as string]: "-7deg", animationDelay: "-2s" }}>
+            <div className="absolute left-0 top-24 hidden animate-float will-change-transform sm:block" style={{ ["--r" as string]: "-7deg", animationDelay: "-2s" }}>
               <Phone slug="slek-rith" scale={0.4} finish="glacier"><TemplateThumb slug="slek-rith" locale={locale} width={440} /></Phone>
             </div>
-            <div className="absolute right-0 top-28 hidden rotate-[7deg] animate-float sm:block" style={{ ["--r" as string]: "7deg", animationDelay: "-4s" }}>
+            <div className="absolute right-0 top-28 hidden animate-float will-change-transform sm:block" style={{ ["--r" as string]: "7deg", animationDelay: "-4s" }}>
               <Phone slug="angkor-twilight" scale={0.4} finish="black"><TemplateThumb slug="angkor-twilight" locale={locale} width={440} /></Phone>
             </div>
             <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2">
               <Phone slug="royal-khmer" scale={0.55} finish="burgundy"><TemplateThumb slug="royal-khmer" locale={locale} width={440} /></Phone>
             </div>
-            <div className="absolute bottom-10 left-2 z-20 flex items-center gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-lift backdrop-blur sm:left-6">
+            <div className="absolute bottom-10 left-2 z-20 flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lift sm:left-6">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success"><Check className="h-4 w-4" /></span>
               <div className="text-xs">
                 <p className="font-semibold">{locale === "km" ? "RSVP ថ្មី · ឧទាហរណ៍" : "New RSVP · example"}</p>

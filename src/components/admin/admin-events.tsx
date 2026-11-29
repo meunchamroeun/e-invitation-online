@@ -479,9 +479,6 @@ export function AdminEventsWorkspace({
           {filtered.map((evt) => (
             <motion.article
               key={evt.id}
-              layout
-              whileHover={{ y: -3 }}
-              transition={{ type: "spring", stiffness: 360, damping: 28 }}
               className="evt-card group flex flex-col overflow-hidden rounded-2xl border border-[#e7e1d5] bg-white shadow-xs transition-shadow hover:shadow-md"
             >
               <div className="relative flex justify-center overflow-hidden border-b border-[#efe9dc] bg-[#f7f4ec] pt-4 pb-3">

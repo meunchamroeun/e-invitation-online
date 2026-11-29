@@ -909,9 +909,6 @@ export function AdminTemplatesWorkspace({ initialItems }: { initialItems: AdminT
             return (
               <motion.article
                 key={tpl.slug}
-                layout
-                whileHover={{ y: -3 }}
-                transition={{ type: "spring", stiffness: 360, damping: 28 }}
                 className={cn(
                   "tpl-card group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition-shadow hover:shadow-md",
                   selected ? "border-[#86622f] ring-2 ring-[#86622f]/20" : "border-[#e7e1d5]",
