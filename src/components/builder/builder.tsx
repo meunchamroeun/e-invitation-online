@@ -681,7 +681,7 @@ function BuilderEditor(props: BuilderProps) {
         whileTap={{ scale: 0.95 }}
         aria-label={L("បើកជំនួយការ AI", "Open AI Assistant")}
         title={L("ជំនួយការ AI", "AI Assistant")}
-        className="fixed right-4 bottom-20 z-50 flex h-12 items-center gap-2 rounded-full border border-[#3d312a] bg-[#241c19] px-4 text-xs font-medium text-[#fffaf4] shadow-xl transition-colors hover:bg-[#332722] lg:right-[360px] lg:bottom-5"
+        className="fixed right-4 bottom-20 z-50 flex h-12 items-center gap-2 rounded-full border border-[#3d312a] bg-[#241c19] px-4 text-xs font-medium text-[#fffaf4] shadow-xl transition-colors hover:bg-[#332722] lg:right-5 lg:bottom-5"
       >
         <span className="grid size-7 place-items-center rounded-full bg-[#ead7b6] text-[#241c19]">
           <Bot className="h-4 w-4" aria-hidden="true" />
