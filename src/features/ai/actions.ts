@@ -2,7 +2,9 @@
 
 import { z } from "zod";
 import { assertEvent } from "@/lib/auth/event-access";
+import { getCurrentUser } from "@/lib/auth/session";
 import { rateLimit } from "@/lib/security/rate-limit";
+import { clientIp } from "@/lib/security/request";
 import { EVENT_TYPES } from "@/features/templates/registry";
 import { formatDate, formatTime } from "@/i18n/format";
 
@@ -226,6 +228,28 @@ export async function askAiAssistantAction(
   const system = `You are a helpful AI assistant inside an e-invitation builder for Cambodian events.
 Respond primarily in ${opts.locale === "km" ? "Khmer" : "English"}.
 Event context: type=${type}, title=${event.title}, venue=${event.venueName ?? "N/A"}.
+Keep each field concise and complete. Return strict JSON only (no markdown):
+{"reply":"brief helpful answer","km":"optional Khmer text ready to copy/use","en":"optional English text ready to copy/use"}`;
+
+  const text = await callAi(system, opts.message.trim().slice(0, 1000), 2500, true);
+  if (!text) return { ok: false as const, error: "failed" };
+  const parsed = AssistantReplySchema.safeParse(extractJson(text));
+  if (!parsed.success) {
+    return { ok: true as const, ...recoverAssistantFields(text) };
+  }
+  return { ok: true as const, ...parsed.data };
+}
+
+export async function askGlobalAiAssistantAction(opts: { message: string; locale: "km" | "en"; pathname?: string }) {
+  if (!getAiConfig()) return { ok: false as const, error: "disabled" };
+  const user = await getCurrentUser().catch(() => null);
+  const key = user ? `ai:global:${user.id}` : `ai:global:ip:${await clientIp()}`;
+  if (!(await rateLimit(key, 30, 3600))) return { ok: false as const, error: "rate" };
+
+  const system = `You are a helpful AI assistant for "Theab Online (ធៀបអនឡាញ)", a Cambodian digital e-invitation platform.
+Respond primarily in ${opts.locale === "km" ? "Khmer" : "English"}.
+Current page: ${opts.pathname ?? "/"}.
+Help users write Khmer/English wedding & event invitations, explain how to use templates, guest lists, QR check-in, Telegram notifications, or translate text.
 Keep each field concise and complete. Return strict JSON only (no markdown):
 {"reply":"brief helpful answer","km":"optional Khmer text ready to copy/use","en":"optional English text ready to copy/use"}`;
 

@@ -3,6 +3,7 @@ import "./fonts";
 import "./globals.css";
 import { getLocale } from "@/i18n/server";
 import { PwaRegister } from "@/components/pwa-register";
+import { AiFloatingAssistant } from "@/components/ai-floating-assistant";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-dvh antialiased">
         <PwaRegister />
         {children}
+        <AiFloatingAssistant locale={locale} />
       </body>
     </html>
   );
