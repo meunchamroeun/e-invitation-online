@@ -451,15 +451,25 @@ export function AiBuilderPanel({
                     m.role === "user" ? "ml-6 bg-[#241c19] text-white" : "mr-2 border border-line bg-[#faf8f3] text-ink",
                   )}
                 >
-                  <p dir="auto">{m.text}</p>
+                  {m.text ? <p dir="auto" className="whitespace-pre-line">{m.text}</p> : null}
                   {m.km || m.en ? (
-                    <div className="mt-2 space-y-1 rounded-lg border border-line bg-white p-2 text-[11px]">
-                      {m.km ? <p lang="km" className="text-ink">{m.km}</p> : null}
-                      {m.en ? <p className="text-muted">{m.en}</p> : null}
+                    <div className="mt-2 space-y-2 rounded-xl border border-line bg-white p-3 text-[11px] leading-relaxed">
+                      {m.km ? (
+                        <div>
+                          <span className="mb-1 inline-block rounded bg-[#f4eddf] px-1.5 py-0.5 text-[10px] font-semibold text-[#765124]">ខ្មែរ</span>
+                          <p lang="km" className="whitespace-pre-line text-ink">{m.km}</p>
+                        </div>
+                      ) : null}
+                      {m.en ? (
+                        <div className={m.km ? "border-t border-line pt-2" : ""}>
+                          <span className="mb-1 inline-block rounded bg-black/[.05] px-1.5 py-0.5 text-[10px] font-semibold text-muted">EN</span>
+                          <p className="whitespace-pre-line text-ink-2">{m.en}</p>
+                        </div>
+                      ) : null}
                       <button
                         type="button"
                         onClick={() => void copyPair(idx, m.km, m.en)}
-                        className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-gold-2 hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[10px] font-medium text-gold-2 hover:bg-[#faf8f3]"
                       >
                         {copiedIdx === idx ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                         {copiedIdx === idx ? L("បានចម្លង", "Copied") : L("ចម្លងអត្ថបទ", "Copy text")}

@@ -21,7 +21,7 @@ export async function aiStatusAction() {
   return { enabled: Boolean(cfg), provider: cfg?.provider ?? null };
 }
 
-async function callAi(system: string, userMessage: string, maxTokens = 2000): Promise<string | null> {
+async function callAi(system: string, userMessage: string, maxTokens = 2000, jsonMode = true): Promise<string | null> {
   const cfg = getAiConfig();
   if (!cfg) return null;
 
@@ -37,7 +37,11 @@ async function callAi(system: string, userMessage: string, maxTokens = 2000): Pr
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: system }] },
               contents: [{ role: "user", parts: [{ text: userMessage }] }],
-              generationConfig: { maxOutputTokens: maxTokens, temperature: 0.7 },
+              generationConfig: {
+                maxOutputTokens: maxTokens,
+                temperature: 0.7,
+                ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+              },
             }),
             signal: AbortSignal.timeout(30000),
           },
@@ -194,6 +198,22 @@ const AssistantReplySchema = z.object({
   en: z.string().max(1500).optional(),
 });
 
+function recoverAssistantFields(raw: string): { reply: string; km?: string; en?: string } {
+  const unescape = (s: string) =>
+    s.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\").trim();
+  const pick = (key: string) => {
+    const m = raw.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)(?:"|$)`));
+    return m ? unescape(m[1]) : undefined;
+  };
+  const reply = pick("reply");
+  const km = pick("km");
+  const en = pick("en");
+  if (reply || km || en) {
+    return { reply: reply || "", km, en };
+  }
+  return { reply: raw.replace(/^```json\s*|\s*```$/g, "").trim().slice(0, 1500) };
+}
+
 export async function askAiAssistantAction(
   eventId: string,
   opts: { message: string; locale: "km" | "en" },
@@ -206,14 +226,14 @@ export async function askAiAssistantAction(
   const system = `You are a helpful AI assistant inside an e-invitation builder for Cambodian events.
 Respond primarily in ${opts.locale === "km" ? "Khmer" : "English"}.
 Event context: type=${type}, title=${event.title}, venue=${event.venueName ?? "N/A"}.
-Return strict JSON only (no markdown):
+Keep each field concise and complete. Return strict JSON only (no markdown):
 {"reply":"brief helpful answer","km":"optional Khmer text ready to copy/use","en":"optional English text ready to copy/use"}`;
 
-  const text = await callAi(system, opts.message.trim().slice(0, 1000), 1200);
+  const text = await callAi(system, opts.message.trim().slice(0, 1000), 2500, true);
   if (!text) return { ok: false as const, error: "failed" };
   const parsed = AssistantReplySchema.safeParse(extractJson(text));
   if (!parsed.success) {
-    return { ok: true as const, reply: text.slice(0, 1500), km: undefined, en: undefined };
+    return { ok: true as const, ...recoverAssistantFields(text) };
   }
   return { ok: true as const, ...parsed.data };
 }
