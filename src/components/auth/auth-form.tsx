@@ -146,7 +146,7 @@ export function AuthForm({ mode, t, locale = "km", next, googleEnabled = false, 
         )}
 
         {telegramBot ? (
-          <div className="flex min-h-11 w-full items-center justify-center rounded-xl border border-line-2 bg-[#faf8f3]/60 px-3 py-1">
+          <div className="flex min-h-11 w-full items-center justify-center pt-0.5">
             <div ref={tgContainer} className="flex items-center justify-center" />
           </div>
         ) : (
