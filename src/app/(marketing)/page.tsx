@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BellRing, Check, Gift, Languages, Link2, QrCode, Table2, Users, MousePointerClick } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { buttonClass } from "@/components/ui";
-import { FluidThumb, ScrollableTemplatePreview, TemplateThumb } from "@/components/marketing/template-thumb";
+import { FluidScrollPreview, ScrollableTemplatePreview } from "@/components/marketing/template-thumb";
 import { StaticDevice } from "@/components/ui/device-frame";
 import { EVENT_TYPES, getTemplate } from "@/features/templates/registry";
 import { listMarketTemplates } from "@/features/templates/queries";
@@ -55,10 +55,10 @@ export default async function HomePage() {
               <div className="absolute inset-x-6 bottom-0 top-16 rounded-[3rem] bg-gradient-to-b from-[#F3EAD9] to-[#EADCC2]" />
               <div className="absolute inset-x-6 bottom-0 flex justify-center text-[#D9C49C]"><PrasatSilhouette width={460} /></div>
               <div className="hero-phone absolute left-0 top-24 hidden -rotate-[7deg] transition-transform duration-500 hover:scale-[1.03] sm:block">
-                <Phone slug="slek-rith" scale={0.4} finish="glacier"><TemplateThumb slug="slek-rith" locale={locale} width={440} /></Phone>
+                <Phone slug="slek-rith" scale={0.4} finish="glacier"><ScrollableTemplatePreview slug="slek-rith" locale={locale} /></Phone>
               </div>
               <div className="hero-phone absolute right-0 top-28 hidden rotate-[7deg] transition-transform duration-500 hover:scale-[1.03] sm:block">
-                <Phone slug="angkor-twilight" scale={0.4} finish="black"><TemplateThumb slug="angkor-twilight" locale={locale} width={440} /></Phone>
+                <Phone slug="angkor-twilight" scale={0.4} finish="black"><ScrollableTemplatePreview slug="angkor-twilight" locale={locale} /></Phone>
               </div>
               <div className="hero-phone absolute left-1/2 top-0 z-10 -translate-x-1/2">
                 <Phone slug="royal-khmer" scale={0.55} finish="burgundy"><ScrollableTemplatePreview slug="royal-khmer" locale={locale} /></Phone>
@@ -101,13 +101,15 @@ export default async function HomePage() {
           {featured.map((tpl, i) => {
             const { slug } = tpl;
             return (
-              <Link key={slug} href={`/templates/${slug}`} className={`showcase-card group ${i % 2 ? "lg:translate-y-10" : ""}`}>
-                <div className="overflow-hidden rounded-[1.4rem] border border-line bg-white p-1.5 shadow-soft transition-transform duration-500 group-hover:-translate-y-1 group-hover:shadow-lift">
-                  <div className="overflow-hidden rounded-[1.05rem]"><FluidThumb slug={slug} locale={locale} /></div>
+              <div key={slug} className={`showcase-card group ${i % 2 ? "lg:translate-y-10" : ""}`}>
+                <div className="overflow-hidden rounded-[1.4rem] border border-line bg-white p-1.5 shadow-soft transition-shadow duration-500 group-hover:shadow-lift">
+                  <div className="overflow-hidden rounded-[1.05rem]"><FluidScrollPreview slug={slug} locale={locale} /></div>
                 </div>
-                <p className="mt-3 text-sm font-semibold">{locale === "km" ? tpl.name.km : tpl.name.en}</p>
-                <p className="text-xs text-muted">{locale === "km" ? tpl.name.en : tpl.name.km}</p>
-              </Link>
+                <Link href={`/templates/${slug}`} className="mt-3 block hover:text-gold-2">
+                  <p className="text-sm font-semibold">{locale === "km" ? tpl.name.km : tpl.name.en}</p>
+                  <p className="text-xs text-muted">{locale === "km" ? tpl.name.en : tpl.name.km}</p>
+                </Link>
+              </div>
             );
           })}
         </GsapStaggerSection>
