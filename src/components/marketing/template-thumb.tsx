@@ -5,6 +5,7 @@ import { getTemplate, sampleDoc, sampleEvent } from "@/features/templates/regist
 import { dictionaries } from "@/i18n/dictionaries";
 import { FAMILIES, themeStyle } from "@/components/invitation/theme";
 import { RenderSection, useTx, type Ctx } from "@/components/invitation/sections";
+import { InvitationRenderer } from "@/components/invitation/renderer";
 import { cn } from "@/lib/utils";
 
 /** Renders a template's real hero at phone size, scaled down. No iframe, no network. */
@@ -40,6 +41,40 @@ export function FluidThumb({ slug, locale }: { slug: string; locale: "km" | "en"
   return (
     <div ref={ref} className="relative aspect-[1/2] w-full overflow-hidden">
       <TemplateThumb slug={slug} locale={locale} width={w} />
+    </div>
+  );
+}
+
+/** Full scrollable live preview inside a phone device frame. */
+export function ScrollableTemplatePreview({ slug, locale = "km" }: { slug: string; locale?: "km" | "en" }) {
+  const t = getTemplate(slug)!;
+  const doc = useMemo(() => sampleDoc(t), [t]);
+  const tx = useTx(locale);
+  const ev = useMemo(() => {
+    const sample = sampleEvent(t);
+    return {
+      ...sample,
+      venueName: sample.previewVenueName ? tx(sample.previewVenueName) || sample.venueName : sample.venueName,
+      rsvpDeadline: null,
+      publicUrl: null,
+    };
+  }, [t, tx]);
+
+  return (
+    <div
+      lang={locale}
+      className="inv-thumb h-full w-full overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      style={{ WebkitOverflowScrolling: "touch" }}
+    >
+      <InvitationRenderer
+        template={t}
+        doc={doc}
+        event={ev}
+        mode="preview"
+        locale={locale}
+        showEnvelope={false}
+        contained
+      />
     </div>
   );
 }

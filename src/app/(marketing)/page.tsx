@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BellRing, Check, Gift, Languages, Link2, QrCode, Table2, Users, MousePointerClick } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { buttonClass } from "@/components/ui";
-import { FluidThumb, TemplateThumb } from "@/components/marketing/template-thumb";
+import { FluidThumb, ScrollableTemplatePreview, TemplateThumb } from "@/components/marketing/template-thumb";
 import { StaticDevice } from "@/components/ui/device-frame";
 import { EVENT_TYPES, getTemplate } from "@/features/templates/registry";
 import { listMarketTemplates } from "@/features/templates/queries";
@@ -61,7 +61,7 @@ export default async function HomePage() {
                 <Phone slug="angkor-twilight" scale={0.4} finish="black"><TemplateThumb slug="angkor-twilight" locale={locale} width={440} /></Phone>
               </div>
               <div className="hero-phone absolute left-1/2 top-0 z-10 -translate-x-1/2">
-                <Phone slug="royal-khmer" scale={0.55} finish="burgundy"><TemplateThumb slug="royal-khmer" locale={locale} width={440} /></Phone>
+                <Phone slug="royal-khmer" scale={0.55} finish="burgundy"><ScrollableTemplatePreview slug="royal-khmer" locale={locale} /></Phone>
               </div>
               <div className="hero-phone absolute bottom-10 left-2 z-20 flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lift sm:left-6">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success"><Check className="h-4 w-4" /></span>
