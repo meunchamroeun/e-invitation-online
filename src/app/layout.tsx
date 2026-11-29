@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import "./fonts";
 import "./globals.css";
 import { getLocale } from "@/i18n/server";
 import { PwaRegister } from "@/components/pwa-register";
 import { AiFloatingAssistant } from "@/components/ai-floating-assistant";
+import { NavigationProgress } from "@/components/navigation-progress";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
@@ -27,6 +29,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale}>
       <body className="min-h-dvh antialiased">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <PwaRegister />
         {children}
         <AiFloatingAssistant locale={locale} />
