@@ -11,7 +11,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createStore, useStore } from "zustand";
 import {
-  ArrowLeft, Ban, Check, ChevronDown, CloudOff, Copy, Eye, EyeOff, Flower2, GripVertical, History as HistoryIcon, Layers, Leaf, Loader2, Monitor, Music, Palette, PartyPopper, Pencil, Plus, Redo2, RotateCcw, Smartphone, Sparkles, Star, Tablet, Trash2, Undo2, AlertTriangle,
+  ArrowLeft, Ban, Bot, Check, ChevronDown, CloudOff, Copy, Eye, EyeOff, Flower2, GripVertical, History as HistoryIcon, Layers, Leaf, Loader2, Monitor, Music, Palette, PartyPopper, Pencil, Plus, Redo2, RotateCcw, Smartphone, Sparkles, Star, Tablet, Trash2, Undo2, AlertTriangle,
 } from "lucide-react";
 import type { InvitationDoc, Section, SectionType } from "@/features/invitations/doc";
 import { SECTION_LABELS, SECTION_TYPES, blankSection } from "@/features/invitations/doc";
@@ -27,6 +27,8 @@ import { isDark, KHMER_FONT, LATIN_FONT } from "@/components/invitation/theme";
 import { historyReducer, initHistory, type HistoryAction } from "./history";
 import { SectionEditor, MediaPicker, type EditorCtx, type MediaItem } from "./section-editor";
 import { AiBuilderPanel } from "./ai-panel";
+import { Dialog } from "@/components/ui/dialog";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
@@ -58,6 +60,7 @@ function BuilderEditor(props: BuilderProps) {
   const [previewLocale, setPreviewLocale] = useState<"km" | "en">(props.locale);
   const [panel, setPanel] = useState<"sections" | "theme" | "ai" | "versions">("sections");
   const [mobileView, setMobileView] = useState<"sections" | "edit" | "theme" | "ai" | "preview">("preview");
+  const [aiOpen, setAiOpen] = useState(false);
   const [media, setMedia] = useState(props.media);
   const [save, setSave] = useState<SaveState>("saved");
   const [saveErr, setSaveErr] = useState("");
@@ -669,6 +672,42 @@ function BuilderEditor(props: BuilderProps) {
           <button key={k} onClick={() => setMobileView(k)} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px]", mobileView === k ? "text-gold-2" : "text-muted")}><I className="h-5 w-5" />{label}</button>
         ))}
       </nav>
+
+      {/* Floating Bottom Bot Button for AI Assistant */}
+      <motion.button
+        type="button"
+        onClick={() => setAiOpen(true)}
+        whileHover={{ scale: 1.05, y: -2 }}
+        whileTap={{ scale: 0.95 }}
+        aria-label={L("បើកជំនួយការ AI", "Open AI Assistant")}
+        title={L("ជំនួយការ AI", "AI Assistant")}
+        className="fixed right-4 bottom-20 z-50 flex h-12 items-center gap-2 rounded-full border border-[#3d312a] bg-[#241c19] px-4 text-xs font-medium text-[#fffaf4] shadow-xl transition-colors hover:bg-[#332722] lg:right-[360px] lg:bottom-5"
+      >
+        <span className="grid size-7 place-items-center rounded-full bg-[#ead7b6] text-[#241c19]">
+          <Bot className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="hidden sm:inline">{L("ជំនួយការ AI", "AI Assistant")}</span>
+      </motion.button>
+
+      <Dialog
+        open={aiOpen}
+        onOpenChange={setAiOpen}
+        wide
+        title={
+          <span className="flex items-center gap-2">
+            <span className="grid size-7 place-items-center rounded-full bg-[#241c19] text-[#ead7b6]">
+              <Bot className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span>{L("ជំនួយការ AI & បង្កើតធៀប", "AI Assistant & Generate")}</span>
+          </span>
+        }
+        description={L("បង្កើតខ្លឹមសារធៀប ២ ភាសា ឬសួរ AI ដើម្បីជួយសរសេរ។", "Generate bilingual invitation content or chat with AI.")}
+      >
+        <div className="max-h-[70svh] overflow-y-auto -mx-2 px-1">
+          <AiBuilderPanel eventId={props.eventId} locale={props.locale} doc={doc} onApplyDoc={(next, key) => { set(next, key); setAiOpen(false); }} />
+        </div>
+      </Dialog>
+
       <span className="sr-only" aria-live="polite">{save}</span>
     </div>
   );
