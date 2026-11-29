@@ -147,11 +147,10 @@ export function TemplateMarket({ items, locale, t, initialType, inDashboard = fa
       </div>
 
       {filtered.length ? (
-        <motion.div layout className={cn("mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5", inDashboard && "gap-x-3 2xl:grid-cols-6")}>
+        <div className={cn("mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5", inDashboard && "gap-x-3 2xl:grid-cols-6")}>
           {filtered.map((it, idx) => (
             <motion.article
               key={it.slug}
-              layout
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, delay: Math.min(idx * 0.02, 0.2) }}
@@ -179,7 +178,7 @@ export function TemplateMarket({ items, locale, t, initialType, inDashboard = fa
               </div>
             </motion.article>
           ))}
-        </motion.div>
+        </div>
       ) : (
         <div className="mt-10 rounded-2xl border border-dashed border-line-2 p-12 text-center">
           <p className="text-muted">{t.none}</p>

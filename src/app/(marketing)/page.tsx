@@ -52,10 +52,10 @@ export default async function HomePage() {
           <div className="relative mx-auto h-[520px] w-full max-w-[520px] sm:h-[600px]">
             <div className="absolute inset-x-6 bottom-0 top-16 rounded-[3rem] bg-gradient-to-b from-[#F3EAD9] to-[#EADCC2]" />
             <div className="absolute inset-x-6 bottom-0 flex justify-center text-[#D9C49C]"><PrasatSilhouette width={460} /></div>
-            <div className="absolute left-0 top-24 hidden animate-float will-change-transform sm:block" style={{ ["--r" as string]: "-7deg", animationDelay: "-2s" }}>
+            <div className="absolute left-0 top-24 hidden -rotate-[7deg] transition-transform duration-500 hover:scale-[1.03] sm:block">
               <Phone slug="slek-rith" scale={0.4} finish="glacier"><TemplateThumb slug="slek-rith" locale={locale} width={440} /></Phone>
             </div>
-            <div className="absolute right-0 top-28 hidden animate-float will-change-transform sm:block" style={{ ["--r" as string]: "7deg", animationDelay: "-4s" }}>
+            <div className="absolute right-0 top-28 hidden rotate-[7deg] transition-transform duration-500 hover:scale-[1.03] sm:block">
               <Phone slug="angkor-twilight" scale={0.4} finish="black"><TemplateThumb slug="angkor-twilight" locale={locale} width={440} /></Phone>
             </div>
             <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2">

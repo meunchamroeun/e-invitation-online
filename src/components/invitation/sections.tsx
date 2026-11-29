@@ -1167,7 +1167,7 @@ function GallerySection({ s, ctx }: { s: Extract<Section, { type: "gallery" }>; 
                 initial={{ opacity: 0, y: 16, scale: 0.96 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, amount: 0.15 }}
-                whileHover={{ y: -4 }}
+                whileHover={{ scale: 1.02 }}
                 transition={{ duration: 0.42, delay: Math.min((i % 6) * 0.05, 0.25), ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => setOpen(i)}
                 className={`group relative overflow-hidden rounded-2xl shadow-md ${i % 5 === 0 ? "col-span-2 aspect-[16/10] sm:col-span-2 sm:aspect-[16/10]" : "aspect-[3/4]"}`}
