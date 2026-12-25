@@ -12,7 +12,7 @@ import { toKhmerDigits } from "@/i18n/format";
 import { FaqList } from "@/components/marketing/faq";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { GsapStaggerSection, HomeHeroMotion, MotionReveal } from "@/components/marketing/home-motion";
-import { ThreeHeroBackdrop, Tilt3DCard } from "@/components/marketing/three-card";
+import { ThreeWorldBackdrop, Tilt3DCard } from "@/components/marketing/three-card";
 
 export default async function HomePage() {
   const [{ t, locale }, templates] = await Promise.all([getI18n(), listMarketTemplates()]);
@@ -21,11 +21,11 @@ export default async function HomePage() {
   const n = (x: number) => (locale === "km" ? toKhmerDigits(x) : String(x));
 
   return (
-    <>
+    <div className="relative">
+      <ThreeWorldBackdrop />
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="paper-grain absolute inset-0" />
-        <ThreeHeroBackdrop />
+      <section className="relative z-10 overflow-hidden">
+        <div className="paper-grain pointer-events-none absolute inset-0 opacity-55" />
         <HomeHeroMotion>
           <div className="container-x relative grid items-center gap-12 pb-20 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-16">
             <div>
@@ -78,7 +78,7 @@ export default async function HomePage() {
       </section>
 
       {/* CATEGORIES strip */}
-      <section className="border-y border-line bg-white">
+      <section className="relative z-10 border-y border-line/70 bg-white/80 backdrop-blur-md">
         <div className="container-x flex items-center gap-2 overflow-x-auto py-4 [scrollbar-width:none]">
           <span className="mr-2 shrink-0 text-xs font-medium text-muted">{h.categoriesTitle}</span>
           {EVENT_TYPES.filter((e) => e.value !== "custom").map((e) => (
@@ -90,7 +90,7 @@ export default async function HomePage() {
       </section>
 
       {/* SHOWCASE */}
-      <section className="container-x py-20 sm:py-28">
+      <section className="container-x relative z-10 py-20 sm:py-28">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="eyebrow">{t.nav.templates} · {n(templates.length)}</p>
@@ -118,7 +118,7 @@ export default async function HomePage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="relative overflow-hidden bg-[#F3EEE5] py-20 sm:py-28">
+      <section id="how" className="relative z-10 overflow-hidden border-y border-[#e3d7c3]/70 bg-[#F3EEE5]/82 py-20 backdrop-blur-md sm:py-28">
         <div className="absolute -right-10 -top-10 text-gold/20"><KbachCorner size={260} /></div>
         <div className="container-x relative">
           <MotionReveal>
@@ -139,7 +139,7 @@ export default async function HomePage() {
       </section>
 
       {/* PERSONAL DEMO */}
-      <section className="container-x grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-2">
+      <section className="container-x relative z-10 grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-2">
         <MotionReveal>
           <p className="eyebrow">{h.f1}</p>
           <h2 className="mt-3 text-3xl font-bold leading-[1.5] sm:text-4xl">{h.personalTitle}</h2>
@@ -154,7 +154,7 @@ export default async function HomePage() {
       </section>
 
       {/* FEATURES */}
-      <section id="features" className="bg-[#1B1512] py-20 text-[#EFE7DA] sm:py-28">
+      <section id="features" className="relative z-10 bg-[#1B1512]/92 py-20 text-[#EFE7DA] backdrop-blur-md sm:py-28">
         <div className="container-x">
           <MotionReveal>
             <div className="flex justify-center text-gold"><KbachDivider width={240} /></div>
@@ -179,7 +179,7 @@ export default async function HomePage() {
       </section>
 
       {/* PRICING */}
-      <section className="container-x py-20 sm:py-28">
+      <section className="container-x relative z-10 py-20 sm:py-28">
         <MotionReveal className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold leading-[1.5] sm:text-4xl">{t.pricing.title}</h2>
           <p className="mt-3 text-ink-2">{t.pricing.subtitle}</p>
@@ -188,7 +188,7 @@ export default async function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="container-x grid gap-10 pb-10 lg:grid-cols-[1fr_1.6fr]">
+      <section id="faq" className="container-x relative z-10 grid gap-10 pb-10 lg:grid-cols-[1fr_1.6fr]">
         <MotionReveal>
           <div className="text-gold"><Lotus size={48} /></div>
           <h2 className="mt-4 text-3xl font-bold leading-[1.5]">{t.faq.title}</h2>
@@ -197,9 +197,9 @@ export default async function HomePage() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="container-x pt-16">
+      <section className="container-x relative z-10 pt-16">
         <MotionReveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-maroon px-6 py-16 text-center text-[#F6E7C8] sm:px-12 sm:py-20">
+          <div className="relative overflow-hidden rounded-[2rem] bg-maroon/92 px-6 py-16 text-center text-[#F6E7C8] backdrop-blur-md sm:px-12 sm:py-20">
             <div className="absolute inset-x-0 top-0 text-[#D4A64A]/60"><WeaveBand height={14} /></div>
             <div className="absolute left-4 top-6 text-[#D4A64A]/50"><KbachCorner size={90} /></div>
             <div className="absolute bottom-4 right-4 rotate-180 text-[#D4A64A]/50"><KbachCorner size={90} /></div>
@@ -211,7 +211,7 @@ export default async function HomePage() {
           </div>
         </MotionReveal>
       </section>
-    </>
+    </div>
   );
 }
 

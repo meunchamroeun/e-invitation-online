@@ -4,13 +4,13 @@ import dynamic from "next/dynamic";
 import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-const ThreeHeroCanvas = dynamic(
-  () => import("./three-hero-canvas").then((m) => m.ThreeHeroCanvas),
+const ThreeWorldCanvas = dynamic(
+  () => import("./three-world").then((m) => m.ThreeWorldCanvas),
   { ssr: false },
 );
 
-export function ThreeHeroBackdrop() {
-  return <ThreeHeroCanvas />;
+export function ThreeWorldBackdrop() {
+  return <ThreeWorldCanvas />;
 }
 
 export function Tilt3DCard({
