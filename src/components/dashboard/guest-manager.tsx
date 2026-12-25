@@ -188,7 +188,7 @@ export function GuestManager({
                   <td className="md:px-2 md:py-3">
                     {g.link ? (
                       <div className="flex gap-1">
-                        <button onClick={() => copy(g.link!, g.id)} className="inline-flex h-8 items-center gap-1 rounded-full border border-line-2 px-2.5 text-xs hover:border-ink/40" title={L("ចម្លងតំណ", "Copy link")}>
+                        <button onClick={() => copy(`${shareText(g)}\n${g.link!}`, g.id)} className="inline-flex h-8 items-center gap-1 rounded-full border border-line-2 px-2.5 text-xs hover:border-ink/40" title={L("ចម្លងសារ និងតំណ", "Copy message & link")}>
                           {copied === g.id ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}<span className="hidden xl:inline">{copied === g.id ? L("បានចម្លង", "Copied") : L("ចម្លង", "Copy")}</span>
                         </button>
                         <a href={`https://t.me/share/url?url=${encodeURIComponent(g.link)}&text=${encodeURIComponent(shareText(g))}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-2 text-[#229ED9] hover:border-[#229ED9]" title="Telegram"><Send className="h-3.5 w-3.5" /></a>
@@ -205,10 +205,10 @@ export function GuestManager({
                             <DM.Item onSelect={() => setEditing(g)} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-paper">{L("កែព័ត៌មាន", "Edit")}</DM.Item>
                             {g.link ? (
                               <DM.Item
-                                onSelect={() => void copy(`${shareText(g)}\n${g.link!}`, `${g.id}-msg`)}
+                                onSelect={() => void copy(g.link!, `${g.id}-link`)}
                                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-paper"
                               >
-                                <Copy className="h-3.5 w-3.5" />{L("ចម្លងសារ និងតំណ", "Copy message + link")}
+                                <Link2 className="h-3.5 w-3.5" />{L("ចម្លងតែតំណ", "Copy link only")}
                               </DM.Item>
                             ) : null}
                             <DM.Item onSelect={() => { if (window.confirm(L("បង្កើតតំណថ្មី? តំណចាស់នឹងលែងដំណើរការ។", "Generate a new link? The old link will stop working."))) run(() => regenerateLinkAction(eventId, g.id), L("បានបង្កើតតំណថ្មី", "New link generated")); }} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-paper"><RefreshCw className="h-3.5 w-3.5" />{L("បង្កើតតំណថ្មី", "Regenerate link")}</DM.Item>

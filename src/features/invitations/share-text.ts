@@ -22,13 +22,18 @@ export function buildInvitationShareContent(opts: {
 }) {
   const locale = opts.locale;
   const typeEntry = EVENT_TYPES.find((e) => e.value === opts.eventType);
-  const typeLabel = typeEntry ? typeEntry.label[locale] : opts.eventType;
+  const typeLabel = locale === "km" && opts.eventType === "wedding"
+    ? "ពិធីអាពាហ៍ពិពាហ៍"
+    : typeEntry
+      ? typeEntry.label[locale]
+      : opts.eventType;
+  const names = locale === "km" ? opts.namesOrTitle.replace(/\s*&\s*/g, " និង ") : opts.namesOrTitle;
   const dateText = opts.startsAt ? formatDate(opts.startsAt, locale, opts.timezone || "Asia/Phnom_Penh") : "";
   const guest = opts.guestLabel?.trim();
 
   if (locale === "km") {
     const inviteLine = guest ? `សូមគោរពអញ្ជើញ ${guest}` : "សូមគោរពអញ្ជើញ";
-    const ceremonyLine = `ចូលរួមក្នុង${typeLabel} របស់ ${opts.namesOrTitle}`;
+    const ceremonyLine = `ចូលរួមក្នុង${typeLabel} របស់ ${names}`;
     const ctaLine = "សូមចុចតំណខាងក្រោមដើម្បីមើលលិខិតអញ្ជើញ៖";
     const details = [ceremonyLine, dateText || opts.venueName || null, ctaLine].filter(Boolean).join("\n");
     return {
@@ -39,7 +44,7 @@ export function buildInvitationShareContent(opts: {
   }
 
   const inviteLine = guest ? `We cordially invite ${guest}` : "We cordially invite you";
-  const ceremonyLine = `to the ${typeLabel} of ${opts.namesOrTitle}`;
+  const ceremonyLine = `to the ${typeLabel} of ${names}`;
   const ctaLine = "Please click the link below to view the invitation:";
   const details = [ceremonyLine, dateText || opts.venueName || null, ctaLine].filter(Boolean).join("\n");
   return {
