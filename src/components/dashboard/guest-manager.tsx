@@ -76,9 +76,14 @@ export function GuestManager({
     setTimeout(() => setToast(""), 3000);
   });
 
-  async function copy(text: string, id: string) {
+  async function copy(text: string, id: string, label?: string) {
     await navigator.clipboard.writeText(text);
-    setCopied(id); setTimeout(() => setCopied(null), 1500);
+    setCopied(id);
+    if (label) {
+      setToast(label);
+      setTimeout(() => setToast(""), 2500);
+    }
+    setTimeout(() => setCopied(null), 1500);
   }
   async function showQr(g: GuestRow) {
     if (!g.link) return;
@@ -188,7 +193,7 @@ export function GuestManager({
                   <td className="md:px-2 md:py-3">
                     {g.link ? (
                       <div className="flex gap-1">
-                        <button onClick={() => copy(`${shareText(g)}\n${g.link!}`, g.id)} className="inline-flex h-8 items-center gap-1 rounded-full border border-line-2 px-2.5 text-xs hover:border-ink/40" title={L("ចម្លងសារ និងតំណ", "Copy message & link")}>
+                        <button onClick={() => copy(`${shareText(g)}\n${g.link!}`, g.id, L("បានចម្លងសារ និងតំណ ✓", "Copied message & link ✓"))} className="inline-flex h-8 items-center gap-1 rounded-full border border-line-2 px-2.5 text-xs hover:border-ink/40" title={L("ចម្លងសារ និងតំណ", "Copy message & link")}>
                           {copied === g.id ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}<span className="hidden xl:inline">{copied === g.id ? L("បានចម្លង", "Copied") : L("ចម្លង", "Copy")}</span>
                         </button>
                         <a href={`https://t.me/share/url?url=${encodeURIComponent(g.link)}&text=${encodeURIComponent(shareText(g))}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-2 text-[#229ED9] hover:border-[#229ED9]" title="Telegram"><Send className="h-3.5 w-3.5" /></a>
