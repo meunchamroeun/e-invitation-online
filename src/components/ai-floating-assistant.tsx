@@ -26,19 +26,20 @@ export function AiFloatingAssistant({ locale }: { locale: "km" | "en" }) {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [pending, start] = useTransition();
 
-  useEffect(() => {
-    aiStatusAction().then((s) => setEnabled(s.enabled)).catch(() => setEnabled(false));
-  }, []);
-
-  // Builder already has its own Bot button with full document generation; guest invite pages stay distraction-free.
-  if (
-    enabled !== true ||
+  const isHiddenRoute =
     pathname.endsWith("/builder") ||
     pathname.startsWith("/i/") ||
     pathname.startsWith("/e/") ||
     pathname.startsWith("/preview/") ||
-    pathname.startsWith("/t/")
-  ) {
+    pathname.startsWith("/t/");
+
+  useEffect(() => {
+    if (isHiddenRoute) return;
+    aiStatusAction().then((s) => setEnabled(s.enabled)).catch(() => setEnabled(false));
+  }, [isHiddenRoute]);
+
+  // Builder already has its own Bot button with full document generation; guest invite pages stay distraction-free.
+  if (enabled !== true || isHiddenRoute) {
     return null;
   }
 

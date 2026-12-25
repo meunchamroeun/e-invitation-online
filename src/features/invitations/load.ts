@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { InvitationDocSchema } from "./doc";
@@ -23,19 +25,23 @@ export function eventInfo(e: typeof schema.events.$inferSelect): EventInfo {
   };
 }
 
-export async function approvedWishes(eventId: string) {
-  const rows = await db
-    .select({ id: schema.guestWishes.id, message: schema.guestWishes.message, guestName: schema.guestWishes.guestName, fullName: schema.guests.fullName })
-    .from(schema.guestWishes)
-    .leftJoin(schema.guests, eq(schema.guests.id, schema.guestWishes.guestId))
-    .where(and(eq(schema.guestWishes.eventId, eventId), eq(schema.guestWishes.status, "approved")))
-    .orderBy(desc(schema.guestWishes.createdAt))
-    .limit(60);
-  return rows.map((r) => ({ id: r.id, message: r.message, name: r.fullName ?? r.guestName ?? "Guest" }));
-}
+export const approvedWishes = unstable_cache(
+  async (eventId: string) => {
+    const rows = await db
+      .select({ id: schema.guestWishes.id, message: schema.guestWishes.message, guestName: schema.guestWishes.guestName, fullName: schema.guests.fullName })
+      .from(schema.guestWishes)
+      .leftJoin(schema.guests, eq(schema.guests.id, schema.guestWishes.guestId))
+      .where(and(eq(schema.guestWishes.eventId, eventId), eq(schema.guestWishes.status, "approved")))
+      .orderBy(desc(schema.guestWishes.createdAt))
+      .limit(60);
+    return rows.map((r) => ({ id: r.id, message: r.message, name: r.fullName ?? r.guestName ?? "Guest" }));
+  },
+  ["approved-wishes"],
+  { revalidate: 30 },
+);
 
-/** Loads everything a guest link needs. Returns null for unknown/revoked tokens or unpublished events. */
-export async function loadGuestInvitation(token: string) {
+/** Loads everything a guest link needs. Cached per-request so generateMetadata + page share one DB read. */
+export const loadGuestInvitation = cache(async (token: string) => {
   if (!isWellFormedToken(token)) return null;
   const rows = await db
     .select({ guest: schema.guests, event: schema.events, table: schema.seatingTables.label })
@@ -63,7 +69,7 @@ export async function loadGuestInvitation(token: string) {
     table: r.table,
   };
   return { event: r.event, guestId: r.guest.id, guest, doc: doc.data, template };
-}
+});
 
 export async function recordView(eventId: string, guestId: string) {
   const now = new Date();

@@ -13,7 +13,7 @@ const g = globalThis as unknown as { __db?: DB; __pglite?: PGlite };
 function create(): DB {
   const url = process.env.DATABASE_URL;
   if (url) {
-    const client = postgres(url, { max: 10, prepare: false });
+    const client = postgres(url, { max: 10, prepare: false, idle_timeout: 20, connect_timeout: 10 });
     return drizzlePg(client, { schema });
   }
   // Local development: embedded PostgreSQL (WASM). Same SQL dialect as production.

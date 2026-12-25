@@ -13,6 +13,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!/^[0-9a-f-]{36}$/.test(id)) return new NextResponse(null, { status: 404 });
   const [a] = await db.select().from(schema.mediaAssets).where(eq(schema.mediaAssets.id, id));
   if (!a) return new NextResponse(null, { status: 404 });
+  const etag = `"${a.sha256.slice(0, 32)}"`;
+  if (req.headers.get("if-none-match") === etag) {
+    return new NextResponse(null, { status: 304, headers: { ETag: etag, "Cache-Control": "public, max-age=31536000, immutable" } });
+  }
   const data = await getObject(a.storageKey);
   if (!data) return new NextResponse(null, { status: 404 });
   const size = data.length;
