@@ -12,6 +12,7 @@ import { toKhmerDigits } from "@/i18n/format";
 import { FaqList } from "@/components/marketing/faq";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { GsapStaggerSection, HomeHeroMotion, MotionReveal } from "@/components/marketing/home-motion";
+import { ThreeHeroBackdrop, Tilt3DCard } from "@/components/marketing/three-card";
 
 export default async function HomePage() {
   const [{ t, locale }, templates] = await Promise.all([getI18n(), listMarketTemplates()]);
@@ -24,6 +25,7 @@ export default async function HomePage() {
       {/* HERO */}
       <section className="relative overflow-hidden">
         <div className="paper-grain absolute inset-0" />
+        <ThreeHeroBackdrop />
         <HomeHeroMotion>
           <div className="container-x relative grid items-center gap-12 pb-20 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-16">
             <div>
@@ -102,9 +104,9 @@ export default async function HomePage() {
             const { slug } = tpl;
             return (
               <div key={slug} className={`showcase-card group ${i % 2 ? "lg:translate-y-10" : ""}`}>
-                <div className="overflow-hidden rounded-[1.4rem] border border-line bg-white p-1.5 shadow-soft transition-shadow duration-500 group-hover:shadow-lift">
+                <Tilt3DCard maxTilt={6} className="overflow-hidden rounded-[1.4rem] border border-line bg-white p-1.5 shadow-soft transition-shadow duration-500 group-hover:shadow-lift">
                   <div className="overflow-hidden rounded-[1.05rem]"><FluidScrollPreview slug={slug} locale={locale} /></div>
-                </div>
+                </Tilt3DCard>
                 <Link href={`/templates/${slug}`} className="mt-3 block hover:text-gold-2">
                   <p className="text-sm font-semibold">{locale === "km" ? tpl.name.km : tpl.name.en}</p>
                   <p className="text-xs text-muted">{locale === "km" ? tpl.name.en : tpl.name.km}</p>
