@@ -239,6 +239,13 @@ export function ThreeWorldCanvas() {
         camera.position.set(camX, camY, camZ);
         camera.lookAt(mouse.x * 0.4, -smoothScroll * 0.8, camZ - 10);
 
+        // Dynamic atmosphere lighting across scroll sections
+        rimLight.intensity = 4.0 + Math.sin(smoothScroll * Math.PI) * 2.5;
+        sunLight.intensity = 2.4 - smoothScroll * 0.5;
+        if (scene.fog instanceof THREE.FogExp2) {
+          scene.fog.density = 0.026 + Math.sin(smoothScroll * Math.PI) * 0.012;
+        }
+
         // Animate Sacred Lotus & Rings
         heroGroup.rotation.z = t * 0.08 + smoothScroll * 1.2;
         heroGroup.rotation.y = Math.sin(t * 0.3) * 0.18 + mouse.x * 0.2;

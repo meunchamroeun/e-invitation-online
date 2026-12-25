@@ -95,3 +95,26 @@ export function GsapStaggerSection({
     </div>
   );
 }
+
+export function LuxuryMarquee({ items }: { items: string[] }) {
+  const row = [...items, ...items];
+  return (
+    <div className="relative z-10 overflow-hidden border-y border-[#e3d2b4]/50 bg-white/60 py-4 backdrop-blur-md">
+      <motion.div
+        className="flex w-max items-center gap-3"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 28, ease: "linear", repeat: Infinity }}
+      >
+        {row.map((label, idx) => (
+          <span
+            key={`${label}-${idx}`}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#dfd2bc] bg-white/90 px-4 py-1.5 text-xs font-semibold text-ink-2 shadow-xs"
+          >
+            <span className="size-1.5 rounded-full bg-gold" aria-hidden="true" />
+            {label}
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+}

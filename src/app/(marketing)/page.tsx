@@ -11,7 +11,7 @@ import { ChanFlower, KbachCorner, KbachDivider, Lotus, PrasatSilhouette, WeaveBa
 import { toKhmerDigits } from "@/i18n/format";
 import { FaqList } from "@/components/marketing/faq";
 import { PricingCards } from "@/components/marketing/pricing-cards";
-import { GsapStaggerSection, HomeHeroMotion, MotionReveal } from "@/components/marketing/home-motion";
+import { GsapStaggerSection, HomeHeroMotion, LuxuryMarquee, MotionReveal } from "@/components/marketing/home-motion";
 import { ThreeWorldBackdrop, Tilt3DCard } from "@/components/marketing/three-card";
 
 export default async function HomePage() {
@@ -125,18 +125,33 @@ export default async function HomePage() {
             <h2 className="max-w-2xl text-3xl font-bold leading-[1.5] sm:text-4xl">{h.stepsTitle}</h2>
           </MotionReveal>
           <GsapStaggerSection selector=".how-step">
-            <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
+            <ol className="mt-12 grid gap-6 md:grid-cols-3">
               {[[h.step1, h.step1b], [h.step2, h.step2b], [h.step3, h.step3b]].map(([title, body], i) => (
-                <li key={i} className="how-step relative border-t border-ink/15 pt-6">
-                  <span className="font-[family-name:var(--font-moul)] text-5xl leading-none text-gold">{toKhmerDigits(i + 1)}</span>
-                  <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-                  <p className="mt-2 text-[15px] leading-7 text-ink-2">{body}</p>
+                <li key={i} className="how-step">
+                  <Tilt3DCard maxTilt={5} className="h-full rounded-3xl border border-[#e3d7c3]/80 bg-white/80 p-7 shadow-xs backdrop-blur-md">
+                    <span className="font-[family-name:var(--font-moul)] text-5xl leading-none text-gold">{toKhmerDigits(i + 1)}</span>
+                    <h3 className="mt-5 text-lg font-semibold">{title}</h3>
+                    <p className="mt-2 text-[15px] leading-7 text-ink-2">{body}</p>
+                  </Tilt3DCard>
                 </li>
               ))}
             </ol>
           </GsapStaggerSection>
         </div>
       </section>
+
+      <LuxuryMarquee
+        items={[
+          locale === "km" ? "រចនា 3D & ចលនារលូន" : "3D Interactive Motion",
+          locale === "km" ? "តំណភ្ជាប់ផ្ទាល់ខ្លួន" : "Personal Guest Links",
+          "RSVP Real-Time",
+          "QR Check-In",
+          "Telegram Alerts",
+          locale === "km" ? "ជំនួយការ AI ២ ភាសា" : "Bilingual AI Assistant",
+          locale === "km" ? "ផែនទី និងភ្លេងផ្ទៃខាងក្រោយ" : "Maps & Background Music",
+          locale === "km" ? "គ្រប់គ្រងតុ និងថវិកា" : "Seating & Finance",
+        ]}
+      />
 
       {/* PERSONAL DEMO */}
       <section className="container-x relative z-10 grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-2">
@@ -194,6 +209,26 @@ export default async function HomePage() {
           <h2 className="mt-4 text-3xl font-bold leading-[1.5]">{t.faq.title}</h2>
         </MotionReveal>
         <MotionReveal delay={0.1}><FaqList t={t.faq} /></MotionReveal>
+      </section>
+
+      {/* 3D PORTAL WINDOW */}
+      <section className="container-x relative z-10 pt-10">
+        <MotionReveal>
+          <div className="relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-[#e3d2b4]/70 bg-white/15 px-6 py-14 text-center shadow-soft backdrop-blur-[2px] sm:min-h-[320px]">
+            <p className="eyebrow">{locale === "km" ? "បច្ចេកវិទ្យា 3D WEBGL" : "INTERACTIVE 3D EXPERIENCE"}</p>
+            <h2 className="mt-3 max-w-2xl text-2xl font-bold leading-[1.5] text-ink sm:text-4xl">
+              {locale === "km" ? "បង្កើតធៀបឌីជីថលដ៏ប្រណីតក្នុងរយៈពេលប៉ុន្មាននាទី" : "Craft unforgettable digital invitations in minutes"}
+            </h2>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href="/templates" className={buttonClass("primary", "md")}>
+                {h.viewAll}<ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/register" className={buttonClass("outline", "md")}>
+                {t.hero.cta}
+              </Link>
+            </div>
+          </div>
+        </MotionReveal>
       </section>
 
       {/* FINAL CTA */}
