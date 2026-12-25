@@ -10,6 +10,7 @@ import { Dialog } from "@/components/ui/dialog";
 import {
   addGroupAction, addGuestAction, commitImportAction, deleteGuestsAction, moveGuestsAction, previewImportAction, regenerateLinkAction, revokeLinkAction, updateGuestAction, type GuestInput, type ImportPreview,
 } from "@/features/guests/actions";
+import { buildInvitationShareContent } from "@/features/invitations/share-text";
 import { cn } from "@/lib/utils";
 
 export type GuestRow = {
@@ -19,7 +20,21 @@ export type GuestRow = {
 
 const HONORIFICS = ["លោក", "លោកស្រី", "កញ្ញា", "អ្នកនាង", "ឯកឧត្តម", "លោកជំទាវ", "Mr.", "Mrs.", "Ms."];
 
-export function GuestManager({ eventId, eventTitle, published, guests, groups, canEdit, locale }: { eventId: string; eventTitle: string; published: boolean; guests: GuestRow[]; groups: { id: string; name: string }[]; canEdit: boolean; locale: "km" | "en" }) {
+export function GuestManager({
+  eventId, eventTitle, eventType, startsAt, timezone, venueName, published, guests, groups, canEdit, locale,
+}: {
+  eventId: string;
+  eventTitle: string;
+  eventType: string;
+  startsAt: string | null;
+  timezone: string;
+  venueName: string | null;
+  published: boolean;
+  guests: GuestRow[];
+  groups: { id: string; name: string }[];
+  canEdit: boolean;
+  locale: "km" | "en";
+}) {
   const L = (km: string, en: string) => (locale === "km" ? km : en);
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -69,7 +84,16 @@ export function GuestManager({ eventId, eventTitle, published, guests, groups, c
     if (!g.link) return;
     setQr({ name: g.fullName, link: g.link, svg: await QRCode.toString(g.link, { type: "svg", margin: 1 }) });
   }
-  const shareText = (g: GuestRow) => `${L("សូមគោរពអញ្ជើញ", "You're invited")} ${[g.honorific, g.khmerName || g.fullName].filter(Boolean).join(" ")} — ${eventTitle}`;
+  const shareText = (g: GuestRow) =>
+    buildInvitationShareContent({
+      locale,
+      guestLabel: [g.honorific, g.khmerName || g.fullName].filter(Boolean).join(" "),
+      eventType,
+      namesOrTitle: eventTitle,
+      startsAt,
+      timezone,
+      venueName,
+    }).fullText;
 
   const allSel = filtered.length > 0 && filtered.every((g) => sel.has(g.id));
   const toggleAll = () => setSel(allSel ? new Set() : new Set(filtered.map((g) => g.id)));
@@ -179,6 +203,14 @@ export function GuestManager({ eventId, eventTitle, published, guests, groups, c
                         <DM.Portal>
                           <DM.Content align="end" sideOffset={4} className="z-50 min-w-48 rounded-xl border border-line bg-white p-1 text-sm shadow-lift">
                             <DM.Item onSelect={() => setEditing(g)} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-paper">{L("កែព័ត៌មាន", "Edit")}</DM.Item>
+                            {g.link ? (
+                              <DM.Item
+                                onSelect={() => void copy(`${shareText(g)}\n${g.link!}`, `${g.id}-msg`)}
+                                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-paper"
+                              >
+                                <Copy className="h-3.5 w-3.5" />{L("ចម្លងសារ និងតំណ", "Copy message + link")}
+                              </DM.Item>
+                            ) : null}
                             <DM.Item onSelect={() => { if (window.confirm(L("បង្កើតតំណថ្មី? តំណចាស់នឹងលែងដំណើរការ។", "Generate a new link? The old link will stop working."))) run(() => regenerateLinkAction(eventId, g.id), L("បានបង្កើតតំណថ្មី", "New link generated")); }} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-paper"><RefreshCw className="h-3.5 w-3.5" />{L("បង្កើតតំណថ្មី", "Regenerate link")}</DM.Item>
                             {g.link ? <DM.Item onSelect={() => { if (window.confirm(L("បិទតំណនេះ?", "Revoke this link?"))) run(() => revokeLinkAction(eventId, g.id)); }} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-paper"><Ban className="h-3.5 w-3.5" />{L("បិទតំណ", "Revoke link")}</DM.Item> : null}
                             <DM.Separator className="my-1 h-px bg-line" />

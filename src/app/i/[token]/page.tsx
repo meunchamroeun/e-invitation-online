@@ -5,6 +5,7 @@ import { RsvpForm } from "@/components/invitation/rsvp-form";
 import { WishesBlock } from "@/components/invitation/wishes-block";
 import { CheckinQr } from "@/components/invitation/checkin-qr";
 import { approvedWishes, eventInfo, loadGuestInvitation, recordView } from "@/features/invitations/load";
+import { buildInvitationShareContent, extractHeroNames } from "@/features/invitations/share-text";
 import { dictionaries } from "@/i18n/dictionaries";
 import { InviteUnavailable } from "@/components/invitation/unavailable";
 
@@ -12,21 +13,31 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const data = await loadGuestInvitation((await params).token);
-  const guestLabel = data ? [data.guest.honorific, data.guest.name].filter(Boolean).join(" ") : "";
-  const inviteLine = data
-    ? `${data.doc.defaultLocale === "en" ? "We cordially invite" : "សូមគោរពអញ្ជើញ"} ${guestLabel}`
-    : "";
-  const ogTitle = data ? `${inviteLine} · ${data.event.title}` : "Invitation";
-  const ogDesc = data ? ([data.event.venueName, data.event.venueAddress].filter(Boolean).join(" · ") || undefined) : undefined;
+  if (!data) {
+    return { title: "Invitation", robots: { index: false, follow: false }, referrer: "no-referrer" };
+  }
+  const locale = data.doc.defaultLocale;
+  const guestLabel = [data.guest.honorific, data.guest.name].filter(Boolean).join(" ");
+  const namesOrTitle = extractHeroNames(data.doc, locale, data.event.title);
+  const share = buildInvitationShareContent({
+    locale,
+    guestLabel,
+    eventType: data.event.type,
+    namesOrTitle,
+    startsAt: data.event.startsAt,
+    timezone: data.event.timezone,
+    venueName: data.event.venueName,
+  });
   return {
-    title: ogTitle,
+    title: `${share.ogTitle} · ${namesOrTitle}`,
+    description: share.ogDescription,
     robots: { index: false, follow: false },
     referrer: "no-referrer",
-    openGraph: data ? {
-      title: ogTitle,
-      description: ogDesc,
+    openGraph: {
+      title: share.ogTitle,
+      description: share.ogDescription,
       images: data.doc.shareImage?.startsWith("/api/media/") ? [data.doc.shareImage] : undefined,
-    } : undefined,
+    },
   };
 }
 

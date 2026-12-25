@@ -7,6 +7,7 @@ import { InviteUnavailable } from "@/components/invitation/unavailable";
 import { InvitationDocSchema } from "@/features/invitations/doc";
 import { getTemplate } from "@/features/templates/registry";
 import { approvedWishes, eventInfo } from "@/features/invitations/load";
+import { buildInvitationShareContent, extractHeroNames } from "@/features/invitations/share-text";
 import { WishesBlock } from "@/components/invitation/wishes-block";
 import { dictionaries } from "@/i18n/dictionaries";
 
@@ -23,11 +24,22 @@ const loadPublicEvent = cache(async (slug: string) => {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const data = await loadPublicEvent((await params).slug);
   if (!data) return {};
+  const locale = data.doc.defaultLocale;
+  const namesOrTitle = extractHeroNames(data.doc, locale, data.ev.title);
+  const share = buildInvitationShareContent({
+    locale,
+    eventType: data.ev.type,
+    namesOrTitle,
+    startsAt: data.ev.startsAt,
+    timezone: data.ev.timezone,
+    venueName: data.ev.venueName,
+  });
   return {
-    title: data.ev.title,
+    title: namesOrTitle,
+    description: share.ogDescription,
     openGraph: {
-      title: data.ev.title,
-      description: data.ev.venueName ?? undefined,
+      title: share.ogTitle,
+      description: share.ogDescription,
       images: data.doc.shareImage?.startsWith("/api/media/") ? [data.doc.shareImage] : undefined,
     },
   };

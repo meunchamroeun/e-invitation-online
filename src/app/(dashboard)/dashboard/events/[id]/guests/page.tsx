@@ -4,6 +4,8 @@ import { can } from "@/lib/auth/permissions";
 import { db, schema } from "@/lib/db";
 import { getI18n } from "@/i18n/server";
 import { guestLink } from "@/features/guests/links";
+import { InvitationDocSchema } from "@/features/invitations/doc";
+import { extractHeroNames } from "@/features/invitations/share-text";
 import { GuestManager } from "@/components/dashboard/guest-manager";
 
 export default async function GuestsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,6 +18,10 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
     db.select().from(schema.guestGroups).where(eq(schema.guestGroups.eventId, id)).orderBy(asc(schema.guestGroups.sort), asc(schema.guestGroups.name)),
     db.select({ id: schema.seatingTables.id, label: schema.seatingTables.label }).from(schema.seatingTables).where(eq(schema.seatingTables.eventId, id)),
   ]);
+  const parsedDoc = InvitationDocSchema.safeParse(event.published ?? event.draft);
+  const docLocale = parsedDoc.success ? parsedDoc.data.defaultLocale : locale;
+  const eventNames = extractHeroNames(parsedDoc.success ? parsedDoc.data : null, docLocale, event.title);
+
   const rows = guests.map((g) => ({
     id: g.id, fullName: g.fullName, khmerName: g.khmerName ?? "", honorific: g.honorific ?? "", phone: g.phone ?? "", email: g.email ?? "",
     groupId: g.groupId ?? "", allowedAttendees: g.allowedAttendees, notes: g.notes ?? "", rsvpStatus: g.rsvpStatus, attendeeCount: g.attendeeCount,
@@ -23,5 +29,19 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
     // Links are bearer credentials: only users who can manage guests receive them.
     link: canEdit ? guestLink(g.tokenEnc) : null,
   }));
-  return <GuestManager eventId={id} eventTitle={event.title} published={event.status === "published"} guests={rows} groups={groups.map((g) => ({ id: g.id, name: g.name }))} canEdit={canEdit} locale={locale} />;
+  return (
+    <GuestManager
+      eventId={id}
+      eventTitle={eventNames}
+      eventType={event.type}
+      startsAt={event.startsAt?.toISOString() ?? null}
+      timezone={event.timezone}
+      venueName={event.venueName}
+      published={event.status === "published"}
+      guests={rows}
+      groups={groups.map((g) => ({ id: g.id, name: g.name }))}
+      canEdit={canEdit}
+      locale={locale}
+    />
+  );
 }
