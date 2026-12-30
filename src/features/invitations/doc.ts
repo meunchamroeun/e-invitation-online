@@ -124,7 +124,10 @@ export const InvitationDocSchema = z.object({
       .partial()
       .optional(),
     envelope: z.boolean().default(true),
-    openStyle: z.enum(["auto", "scratch", "archgate", "gatefold", "curtains", "envelope", "book", "scroll", "ribbon", "polaroid", "prism", "blossom", "fade"]).optional(),
+    openStyle: z.enum([
+      "auto", "scratch", "archgate", "gatefold", "curtains", "envelope", "book", "scroll", "ribbon", "polaroid", "prism", "blossom", "fade",
+      "lantern", "passport", "ticket", "vinyl", "window", "mirror", "stamp", "locket", "fan", "iris", "calendar", "neon",
+    ]).optional(),
     music: z.object({ src: MediaRef.default(""), title: z.string().max(120).default("") }).default({ src: "", title: "" }),
     khmerNumerals: z.boolean().default(true),
     motion: z

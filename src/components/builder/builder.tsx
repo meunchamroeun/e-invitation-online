@@ -11,7 +11,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createStore, useStore } from "zustand";
 import {
-  ArrowLeft, Ban, BookOpen, Bot, Check, ChevronDown, CloudOff, Columns2, Copy, Eye, EyeOff, Flame, Flower2, Gem, Gift, GripVertical, Heart, History as HistoryIcon, Image as ImageIcon, Layers, Leaf, Loader2, MailOpen, Monitor, Music, Palette, PartyPopper, Pencil, Play, Plus, Redo2, RotateCcw, ScrollText, Smartphone, Snowflake, Sparkles, Star, Tablet, Trash2, Undo2, AlertTriangle, Wand2,
+  ArrowLeft, Ban, BookOpen, Bot, Calendar, Camera, Check, ChevronDown, CloudOff, Columns2, Copy, Disc3, Eye, EyeOff, Flame, Flower2, Gem, Gift, GripVertical, Heart, History as HistoryIcon, Image as ImageIcon, Layers, Leaf, Loader2, MailOpen, Monitor, Music, Palette, PartyPopper, Pencil, Play, Plus, Redo2, RotateCcw, ScrollText, Smartphone, Snowflake, Sparkles, Stamp, Star, Tablet, Ticket, Trash2, Undo2, AlertTriangle, Wand2,
 } from "lucide-react";
 import type { InvitationDoc, Section, SectionType } from "@/features/invitations/doc";
 import { SECTION_LABELS, SECTION_TYPES, blankSection } from "@/features/invitations/doc";
@@ -483,7 +483,7 @@ function BuilderEditor(props: BuilderProps) {
                 {L("សាកល្បង", "Replay")}
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid max-h-[240px] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
               {([
                 ["auto", L("តាមគំរូ", "Template"), Sparkles],
                 ["scratch", L("កោសបើក", "Scratch Open"), Sparkles],
@@ -496,6 +496,18 @@ function BuilderEditor(props: BuilderProps) {
                 ["ribbon", L("ខ្សែបូរមាស", "Silk Ribbon"), Gift],
                 ["polaroid", L("ស៊ុមរូបអនុស្សាវរីយ៍", "Photo Frame"), ImageIcon],
                 ["prism", L("កញ្ចក់ពេជ្រ 3D", "Crystal Prism"), Gem],
+                ["lantern", L("អុជគោមភ្លើង", "Sky Lantern"), Flame],
+                ["passport", L("លិខិតឆ្លងដែន", "Passport"), BookOpen],
+                ["ticket", L("សំបុត្រ VIP", "VIP Ticket"), Ticket],
+                ["vinyl", L("ថាសចម្រៀង", "Vinyl Sleeve"), Disc3],
+                ["window", L("បង្អួចវាំង", "Palace Window"), Columns2],
+                ["mirror", L("កញ្ចក់មាស", "Gold Mirror"), Sparkles],
+                ["stamp", L("តែមប្រៃសណីយ៍", "Postage Stamp"), Stamp],
+                ["locket", L("បន្តោងបេះដូង", "Heart Locket"), Heart],
+                ["fan", L("ផ្លិតសូត្រខ្មែរ", "Silk Fan"), Flower2],
+                ["iris", L("កាមេរ៉ាបើក", "Camera Iris"), Camera],
+                ["calendar", L("ប្រតិទិនថ្ងៃមង្គល", "Save-Date Cal"), Calendar],
+                ["neon", L("ពន្លឺរាត្រី", "Midnight Glow"), Star],
                 ["blossom", L("ផ្ការីក & ពន្លឺ", "Blossom Arch"), Flower2],
                 ["fade", L("រលាយទន់ភ្លន់", "Minimal Glass"), Eye],
               ] as const).map(([val, label, Icon]) => {

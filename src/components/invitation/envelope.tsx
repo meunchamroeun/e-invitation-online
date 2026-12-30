@@ -5,9 +5,14 @@ import type { gsap } from "gsap";
 import type { TemplateDef } from "@/features/templates/registry";
 import { ChanFlower, ChanPatternBg, GoldCorner, GoldDivider, KbachDivider, KbachFrame, MarbleBg, RoseCluster, WaxSeal } from "./ornaments";
 import { ButterflyShape } from "./motion";
+import { ExtraCover, type ExtraOpenStyle } from "./extra-covers";
 import { Photo } from "./photo";
 
-export type OpenStyle = "auto" | "scratch" | "archgate" | "gatefold" | "curtains" | "envelope" | "book" | "scroll" | "ribbon" | "polaroid" | "prism" | "blossom" | "fade";
+export type OpenStyle =
+  | "auto" | "scratch" | "archgate" | "gatefold" | "curtains" | "envelope" | "book" | "scroll" | "ribbon" | "polaroid" | "prism" | "blossom" | "fade"
+  | ExtraOpenStyle;
+
+const EXTRA_STYLES = new Set<string>(["lantern", "passport", "ticket", "vinyl", "window", "mirror", "stamp", "locket", "fan", "iris", "calendar", "neon"]);
 
 const SCRATCH_SLUGS = new Set(["navy-scratch", "crimson-lovestory", "ivory-scratch-lite", "champagne-scratch"]);
 
@@ -488,6 +493,32 @@ export function Envelope({
         tl.to(sealRing.current, { scale: 2.2, rotation: 24, opacity: 0, duration: 0.8, ease: "power2.out", force3D: true }, 0)
           .to(centerCard.current, { scale: 1.48, rotation: 10, opacity: 0, duration: 1.1, ease: "power3.inOut", force3D: true }, 0.08)
           .to(overlay.current, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 0.85);
+      } else if (effectiveStyle === "lantern") {
+        tl.to(sealRing.current, { scale: 2.8, opacity: 1, duration: 0.75, ease: "power2.out", force3D: true }, 0)
+          .to(centerCard.current, { y: -120, scale: 1.08, opacity: 0, duration: 1.15, ease: "power3.inOut", force3D: true }, 0.15)
+          .to(overlay.current, { opacity: 0, duration: 0.75, ease: "sine.inOut" }, 0.9);
+      } else if (effectiveStyle === "passport" || effectiveStyle === "calendar") {
+        tl.to(centerCard.current, { transformOrigin: effectiveStyle === "passport" ? "left center" : "top center", rotateY: effectiveStyle === "passport" ? -110 : 0, rotateX: effectiveStyle === "calendar" ? 95 : 0, opacity: 0, duration: 1.25, ease: "power3.inOut", force3D: true }, 0.08)
+          .to(overlay.current, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 0.95);
+      } else if (effectiveStyle === "ticket") {
+        tl.to(leftDoor.current, { y: -70, rotation: -4, opacity: 0, duration: 0.95, ease: "power3.inOut", force3D: true }, 0.08)
+          .to(rightDoor.current, { y: 95, rotation: 6, opacity: 0, duration: 0.95, ease: "power3.inOut", force3D: true }, 0.08)
+          .to(sealRing.current, { opacity: 0, duration: 0.35 }, 0.05)
+          .to(overlay.current, { opacity: 0, duration: 0.65, ease: "sine.inOut" }, 0.75);
+      } else if (effectiveStyle === "vinyl") {
+        tl.to(rightDoor.current, { x: 110, rotation: 220, opacity: 0, duration: 1.2, ease: "power3.inOut", force3D: true }, 0.05)
+          .to(centerCard.current, { x: -60, opacity: 0, duration: 0.95, ease: "power2.inOut", force3D: true }, 0.18)
+          .to(leftDoor.current, { opacity: 0, duration: 0.5 }, 0.2)
+          .to(overlay.current, { opacity: 0, duration: 0.65, ease: "sine.inOut" }, 0.9);
+      } else if (effectiveStyle === "window") {
+        tl.to(centerCard.current, { scale: 0.92, opacity: 0, duration: 0.55, ease: "power2.in", force3D: true }, 0)
+          .to(leftDoor.current, { rotateY: 95, xPercent: -45, opacity: 0.2, duration: 1.3, ease: "power3.inOut", force3D: true }, 0.2)
+          .to(rightDoor.current, { rotateY: -95, xPercent: 45, opacity: 0.2, duration: 1.3, ease: "power3.inOut", force3D: true }, 0.2)
+          .to(overlay.current, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 1.1);
+      } else if (effectiveStyle === "mirror" || effectiveStyle === "stamp" || effectiveStyle === "locket" || effectiveStyle === "fan" || effectiveStyle === "iris" || effectiveStyle === "neon") {
+        tl.to(sealRing.current, { scale: 2.1, opacity: 0, duration: 0.75, ease: "power2.out", force3D: true }, 0)
+          .to(centerCard.current, { scale: effectiveStyle === "iris" ? 1.55 : 1.16, y: effectiveStyle === "locket" ? -40 : 0, opacity: 0, duration: 1.0, ease: "power3.inOut", force3D: true }, 0.08)
+          .to(overlay.current, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 0.8);
       } else if (effectiveStyle === "blossom") {
         tl.to(sealRing.current, { scale: 2.8, opacity: 0, duration: 0.95, ease: "power2.out", force3D: true }, 0)
           .to(centerCard.current, { scale: 1.24, opacity: 0, duration: 0.95, ease: "power2.out", force3D: true }, 0.1)
@@ -584,7 +615,27 @@ export function Envelope({
       </div>
 
       {/* BESPOKE OUTER COVER ARCHITECTURES — Each style has its own distinct physical layout & animation */}
-      {effectiveStyle === "envelope" ? (
+      {EXTRA_STYLES.has(effectiveStyle) ? (
+        <ExtraCover
+          styleKind={effectiveStyle as ExtraOpenStyle}
+          template={template}
+          kicker={kicker}
+          names={names}
+          photo={photo}
+          button={button}
+          guestLine={guestLine}
+          skipLabel={skipLabel}
+          initials={initials}
+          opening={opening}
+          open={open}
+          skip={() => { if (!active.current) onOpenedEarly(); finish(); }}
+          leftDoor={leftDoor}
+          rightDoor={rightDoor}
+          centerCard={centerCard}
+          sealRing={sealRing}
+          btn={btn}
+        />
+      ) : effectiveStyle === "envelope" ? (
         /* 1. REAL 3D PHYSICAL WAX-SEALED LUXURY ENVELOPE */
         <div className="relative z-10 flex w-full max-w-[360px] flex-col items-center px-4" style={{ perspective: "1400px" }}>
           <p className="mb-3 text-xs font-medium tracking-widest uppercase opacity-80" style={{ color: "var(--inv-primary)" }}>{kicker}</p>
