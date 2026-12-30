@@ -26,6 +26,8 @@ export type RendererProps = {
   onSelect?: (id: string) => void;
   /** Contain fixed elements (used when rendered inside a device frame). */
   contained?: boolean;
+  /** Increment to replay the cover/opening animation inside editor preview. */
+  replayCoverKey?: number;
 };
 
 export function InvitationRenderer(props: RendererProps) {
@@ -33,6 +35,11 @@ export function InvitationRenderer(props: RendererProps) {
   const [stateLocale, setLocale] = useState<"km" | "en">(props.initialLocale ?? doc.defaultLocale ?? "km");
   const locale = props.locale ?? stateLocale;
   const [opened, setOpened] = useState(!(props.showEnvelope ?? (mode !== "editor" && doc.theme.envelope)));
+  useEffect(() => {
+    if (props.replayCoverKey && props.replayCoverKey > 0 && doc.theme.envelope !== false) {
+      setOpened(false);
+    }
+  }, [props.replayCoverKey, doc.theme.envelope]);
   const tx = useTx(locale);
   const fam = FAMILIES[template.family];
   const root = useRef<HTMLDivElement>(null);
@@ -96,7 +103,7 @@ export function InvitationRenderer(props: RendererProps) {
   return (
     <div ref={root} lang={locale} data-motion={motionLevel} data-reveal={fam.reveal} className="inv-root relative min-h-full overflow-x-hidden" style={themeStyle(template, doc)}>
       <style>{MOTION_CSS + `.inv-root h1,.inv-root h2{text-wrap:balance}.inv-root :lang(km),.inv-root[lang=km]{letter-spacing:0}`}</style>
-      {mode !== "editor" || props.contained ? <Ambient kind={particleKind} level={motionLevel} colors={particleColors(particleKind, resolvePalette(template, doc))} contained={props.contained} /> : null}
+      <Ambient kind={particleKind} level={motionLevel} colors={particleColors(particleKind, resolvePalette(template, doc))} contained={props.contained} />
       {fam.bg === "marble" ? <MarbleBg fixed /> : null}
       {template.slug === "classic-floral" ? (
         <div aria-hidden className={`pointer-events-none inset-0 z-0 overflow-hidden ${props.contained ? "absolute" : "fixed"}`}>
@@ -120,7 +127,7 @@ export function InvitationRenderer(props: RendererProps) {
       ) : null}
       {fam.bg === "chan" ? <div className="pointer-events-none absolute inset-0" style={{ color: "var(--inv-primary)" }}><ChanPatternBg opacity={0.035} /></div> : null}
 
-      {cover && cover.type === "cover" && !opened && mode !== "editor" ? (
+      {cover && cover.type === "cover" && !opened && doc.theme.envelope !== false && (mode !== "editor" || (props.replayCoverKey ?? 0) > 0) ? (
         <Envelope
           template={template}
           kicker={tx(cover.data.kicker)}
@@ -131,9 +138,12 @@ export function InvitationRenderer(props: RendererProps) {
           skipLabel={ctx.d.skip}
           initials={initials}
           motionOff={motionLevel === "off"}
+          openStyle={doc.theme.openStyle ?? "auto"}
+          butterflies={particleKind === "butterflies"}
+          contained={props.contained}
           onOpened={() => {
             setOpened(true);
-            requestAnimationFrame(() => window.scrollTo(0, 0));
+            if (!props.contained) requestAnimationFrame(() => window.scrollTo(0, 0));
           }}
         />
       ) : null}

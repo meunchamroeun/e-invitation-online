@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import type { gsap } from "gsap";
 import type { TemplateDef } from "@/features/templates/registry";
 import { ChanFlower, ChanPatternBg, GoldCorner, GoldDivider, KbachDivider, KbachFrame, MarbleBg, RoseCluster, WaxSeal } from "./ornaments";
+import { ButterflyShape } from "./motion";
 import { Photo } from "./photo";
+
+export type OpenStyle = "auto" | "scratch" | "archgate" | "gatefold" | "curtains" | "envelope" | "book" | "blossom" | "fade";
 
 const SCRATCH_SLUGS = new Set(["navy-scratch", "crimson-lovestory", "ivory-scratch-lite", "champagne-scratch"]);
 
@@ -171,7 +174,7 @@ function ScratchGate({
         }
       `}</style>
       <div
-        className={`relative flex h-full w-full max-w-md flex-col items-center overflow-hidden px-5 shadow-2xl ${intro ? "justify-start pt-16 sm:pt-20" : "justify-center"}`}
+        className={`relative flex h-full w-full max-w-md flex-col items-center overflow-y-auto overflow-x-hidden px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl ${intro ? "justify-start pt-[max(4rem,env(safe-area-inset-top))] sm:pt-20" : "justify-center pt-[max(1.5rem,env(safe-area-inset-top))]"}`}
         style={bgStyle}
       >
         {template.slug !== "champagne-scratch" ? (
@@ -346,6 +349,9 @@ export function Envelope({
   skipLabel,
   initials,
   motionOff,
+  openStyle = "auto",
+  butterflies = false,
+  contained = false,
   onOpened,
 }: {
   template: TemplateDef;
@@ -357,6 +363,9 @@ export function Envelope({
   skipLabel: string;
   initials?: string;
   motionOff: boolean;
+  openStyle?: OpenStyle;
+  butterflies?: boolean;
+  contained?: boolean;
   onOpened: () => void;
 }) {
   const [opening, setOpening] = useState(false);
@@ -367,23 +376,32 @@ export function Envelope({
   const rightDoor = useRef<HTMLDivElement>(null);
   const centerCard = useRef<HTMLDivElement>(null);
   const sealRing = useRef<HTMLDivElement>(null);
+  const butterflyLayer = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const e = template.envelope;
+  const effectiveStyle =
+    openStyle === "auto"
+      ? SCRATCH_SLUGS.has(template.slug)
+        ? "scratch"
+        : template.family === "curtains"
+          ? "curtains"
+          : "gatefold"
+      : openStyle;
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!contained) window.scrollTo(0, 0);
     btn.current?.focus({ preventScroll: true });
     const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!contained) document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
+      if (!contained) document.body.style.overflow = prev;
       active.current = false;
       sequence.current?.kill();
     };
-  }, []);
+  }, [contained]);
 
   function scrollTop() {
-    window.scrollTo(0, 0);
+    if (!contained) window.scrollTo(0, 0);
     overlay.current?.parentElement?.scrollTo(0, 0);
   }
 
@@ -404,15 +422,68 @@ export function Envelope({
     try {
       const { gsap } = await import("gsap");
       if (!active.current || !overlay.current) return;
-      sequence.current = gsap.timeline({ onComplete: finish })
-        // 1. Medallion ring gently expands & center card lifts softly
-        .to(sealRing.current, { scale: 2.1, opacity: 0, duration: 0.9, ease: "power2.out" }, 0)
-        .to(centerCard.current, { scale: 1.08, opacity: 0, duration: 0.85, ease: "power2.inOut" }, 0.15)
-        // 2. Left & right luxury gate-fold panels glide open slowly and smoothly in 3D
-        .to(leftDoor.current, { xPercent: -104, rotateY: 10, opacity: 0.35, duration: 1.7, ease: "power2.inOut" }, 0.45)
-        .to(rightDoor.current, { xPercent: 104, rotateY: -10, opacity: 0.35, duration: 1.7, ease: "power2.inOut" }, 0.45)
-        // 3. Overlay dissolves gracefully into the live Hero underneath
-        .to(overlay.current, { opacity: 0, duration: 0.9, ease: "sine.inOut" }, 1.65);
+      const tl = gsap.timeline({ onComplete: finish });
+      sequence.current = tl;
+
+      // Butterfly burst when butterflies effect is active
+      if (butterflies && butterflyLayer.current) {
+        const bNodes = butterflyLayer.current.querySelectorAll<HTMLElement>("[data-bfly]");
+        tl.fromTo(
+          bNodes,
+          { opacity: 0, scale: 0.4, x: 0, y: 20 },
+          {
+            opacity: 1,
+            scale: 1,
+            x: (i: number) => (i % 2 === 0 ? -1 : 1) * (55 + (i * 27) % 120),
+            y: (i: number) => -(120 + (i * 35) % 170),
+            rotation: (i: number) => (i % 2 === 0 ? -18 : 18),
+            duration: 1.45,
+            stagger: 0.06,
+            ease: "power2.out",
+          },
+          0.05,
+        ).to(bNodes, { opacity: 0, duration: 0.5, stagger: 0.04 }, 1.25);
+      }
+
+      if (effectiveStyle === "envelope") {
+        // 1. Wax seal pops -> 2. Top triangular flap flips open in 3D -> 3. Card glides up out of pocket -> 4. Envelope glides down
+        tl.to(sealRing.current, { scale: 1.45, opacity: 0, duration: 0.45, ease: "power2.out", force3D: true }, 0)
+          .to(leftDoor.current, { rotateX: 168, duration: 0.85, ease: "power3.inOut", force3D: true }, 0.16)
+          .to(centerCard.current, { y: -110, scale: 1.05, opacity: 1, duration: 0.85, ease: "power3.out", force3D: true }, 0.58)
+          .to(rightDoor.current, { y: 120, opacity: 0, duration: 0.75, ease: "power2.in", force3D: true }, 0.72)
+          .to(centerCard.current, { scale: 1.12, opacity: 0, duration: 0.55, ease: "sine.inOut", force3D: true }, 1.25)
+          .to(overlay.current, { opacity: 0, duration: 0.6, ease: "sine.inOut" }, 1.35);
+      } else if (effectiveStyle === "archgate") {
+        tl.to(sealRing.current, { scale: 1.8, opacity: 0, duration: 0.6, ease: "power2.out", force3D: true }, 0)
+          .to(centerCard.current, { y: -24, opacity: 0, duration: 0.65, ease: "power2.inOut", force3D: true }, 0.08)
+          .to(leftDoor.current, { rotateY: 84, xPercent: -48, opacity: 0.2, duration: 1.55, ease: "power3.inOut", force3D: true }, 0.22)
+          .to(rightDoor.current, { rotateY: -84, xPercent: 48, opacity: 0.2, duration: 1.55, ease: "power3.inOut", force3D: true }, 0.22)
+          .to(overlay.current, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 1.35);
+      } else if (effectiveStyle === "curtains") {
+        tl.to(sealRing.current, { scale: 1.9, opacity: 0, duration: 0.65, ease: "power2.out", force3D: true }, 0)
+          .to(centerCard.current, { y: -24, scale: 1.04, opacity: 0, duration: 0.7, ease: "power2.inOut", force3D: true }, 0.08)
+          .to(leftDoor.current, { xPercent: -108, skewX: -6, scaleX: 0.78, opacity: 0.25, duration: 1.65, ease: "power3.inOut", force3D: true }, 0.22)
+          .to(rightDoor.current, { xPercent: 108, skewX: 6, scaleX: 0.78, opacity: 0.25, duration: 1.65, ease: "power3.inOut", force3D: true }, 0.22)
+          .to(overlay.current, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 1.45);
+      } else if (effectiveStyle === "book") {
+        tl.to(sealRing.current, { scale: 1.6, opacity: 0, duration: 0.5, ease: "power2.out", force3D: true }, 0)
+          .to(centerCard.current, { transformOrigin: "left center", rotateY: -112, xPercent: -8, opacity: 0, duration: 1.4, ease: "power3.inOut", force3D: true }, 0.1)
+          .to(overlay.current, { opacity: 0, duration: 0.65, ease: "sine.inOut" }, 1.15);
+      } else if (effectiveStyle === "blossom") {
+        tl.to(sealRing.current, { scale: 2.8, opacity: 0, duration: 0.95, ease: "power2.out", force3D: true }, 0)
+          .to(centerCard.current, { scale: 1.24, opacity: 0, duration: 0.95, ease: "power2.out", force3D: true }, 0.1)
+          .to(overlay.current, { opacity: 0, duration: 0.75, ease: "sine.inOut" }, 0.85);
+      } else if (effectiveStyle === "fade") {
+        tl.to(centerCard.current, { y: -18, scale: 1.04, opacity: 0, duration: 0.85, ease: "power2.inOut", force3D: true }, 0)
+          .to(overlay.current, { opacity: 0, duration: 1.0, ease: "sine.inOut" }, 0.22);
+      } else {
+        // gatefold (default)
+        tl.to(sealRing.current, { scale: 2.1, opacity: 0, duration: 0.85, ease: "power2.out", force3D: true }, 0)
+          .to(centerCard.current, { scale: 1.08, opacity: 0, duration: 0.8, ease: "power2.inOut", force3D: true }, 0.12)
+          .to(leftDoor.current, { xPercent: -104, rotateY: 14, opacity: 0.3, duration: 1.6, ease: "power3.inOut", force3D: true }, 0.38)
+          .to(rightDoor.current, { xPercent: 104, rotateY: -14, opacity: 0.3, duration: 1.6, ease: "power3.inOut", force3D: true }, 0.38)
+          .to(overlay.current, { opacity: 0, duration: 0.8, ease: "sine.inOut" }, 1.5);
+      }
     } catch {
       if (active.current) finish();
     }
@@ -422,7 +493,7 @@ export function Envelope({
     window.dispatchEvent(new CustomEvent("invite:gesture"));
   }
 
-  if (SCRATCH_SLUGS.has(template.slug)) {
+  if (effectiveStyle === "scratch") {
     return (
       <ScratchGate
         template={template}
@@ -453,9 +524,25 @@ export function Envelope({
       role="dialog"
       aria-modal="true"
       aria-label={button}
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
+      className={`${contained ? "absolute" : "fixed pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"} inset-0 z-50 flex items-center justify-center overflow-hidden`}
       style={{ color: "var(--inv-ink)", perspective: "1800px" }}
     >
+      {butterflies ? (
+        <div ref={butterflyLayer} aria-hidden className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden">
+          {["#E2BC72", "#F7D488", "#D9A441", "#F5B8C8", "#E2BC72", "#F7D488", "#D9A441", "#F5B8C8"].map((c, idx) => (
+            <span
+              key={idx}
+              data-bfly=""
+              className="absolute opacity-0"
+              style={{ width: 26 + (idx % 3) * 6, height: 26 + (idx % 3) * 6 }}
+            >
+              <span style={{ display: "block", width: "100%", height: "100%", animation: `inv-wing-flap ${0.24 + (idx % 3) * 0.06}s ease-in-out infinite` }}>
+                <ButterflyShape color={c} />
+              </span>
+            </span>
+          ))}
+        </div>
+      ) : null}
       {/* Background atmospheric preview */}
       <div className="pointer-events-none absolute inset-0">
         {template.family === "curtains" ? (
@@ -477,174 +564,551 @@ export function Envelope({
         ) : null}
       </div>
 
-      {/* Left Gate-Fold Panel */}
-      <div
-        ref={leftDoor}
-        className="absolute inset-y-0 left-0 w-1/2 origin-left overflow-hidden will-change-transform shadow-[12px_0_40px_rgba(40,22,8,0.18)]"
-        style={{
-          ...doorStyle,
-          borderRight: "1px solid color-mix(in oklab, var(--inv-accent) 55%, transparent)",
-        }}
-      >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-3 right-2 rounded-l-2xl border border-r-0"
-          style={{ borderColor: "color-mix(in oklab, var(--inv-accent) 35%, transparent)" }}
-        />
-      </div>
-
-      {/* Right Gate-Fold Panel */}
-      <div
-        ref={rightDoor}
-        className="absolute inset-y-0 right-0 w-1/2 origin-right overflow-hidden will-change-transform shadow-[-12px_0_40px_rgba(40,22,8,0.18)]"
-        style={{
-          ...doorStyle,
-          borderLeft: "1px solid color-mix(in oklab, var(--inv-accent) 55%, transparent)",
-        }}
-      >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-3 left-2 rounded-r-2xl border border-l-0"
-          style={{ borderColor: "color-mix(in oklab, var(--inv-accent) 35%, transparent)" }}
-        />
-      </div>
-
-      {/* Center Khmer ធៀប (Invitation Card) */}
-      <div
-        ref={centerCard}
-        className="relative z-10 mx-4 flex w-full max-w-[370px] flex-col items-center overflow-hidden rounded-2xl px-7 py-9 text-center backdrop-blur-xl sm:px-9 sm:py-10"
-        style={{
-          background:
-            template.family === "curtains"
-              ? "linear-gradient(180deg, rgba(255,253,249,0.94) 0%, rgba(250,242,229,0.92) 100%)"
-              : "color-mix(in oklab, var(--inv-surface) 92%, transparent)",
-          border: "1.5px solid color-mix(in oklab, var(--inv-accent) 75%, transparent)",
-          boxShadow:
-            "inset 0 0 0 6px color-mix(in oklab, var(--inv-surface) 75%, transparent), inset 0 0 0 7.5px color-mix(in oklab, var(--inv-accent) 45%, transparent), 0 32px 80px -20px rgba(40,22,8,0.42)",
-        }}
-      >
-        {/* Ornate Khmer Kbach / Gold Corners */}
-        <div aria-hidden className="pointer-events-none" style={{ color: "var(--inv-accent)" }}>
-          {template.family === "marble" ? (
-            <>
-              <GoldCorner size={54} style={{ position: "absolute", left: 6, top: 6 }} />
-              <GoldCorner size={54} style={{ position: "absolute", right: 6, top: 6, transform: "scaleX(-1)" }} />
-              <GoldCorner size={54} style={{ position: "absolute", left: 6, bottom: 6, transform: "scaleY(-1)" }} />
-              <GoldCorner size={54} style={{ position: "absolute", right: 6, bottom: 6, transform: "scale(-1,-1)" }} />
-            </>
-          ) : (
-            <KbachFrame inset={8} size={62} className="opacity-80" />
-          )}
-        </div>
-
-        {/* Top Khmer Crest & Kicker */}
-        <div className="relative z-10 flex flex-col items-center">
-          <span style={{ color: "var(--inv-accent)" }}><ChanFlower size={26} /></span>
-          <p className="mt-2 text-xs font-medium tracking-wide sm:text-sm" style={{ color: "var(--inv-primary)" }}>{kicker}</p>
-        </div>
-
-        {/* Circular couple portrait or wax seal medallion */}
-        <div
-          onClick={open}
-          className="group relative z-10 my-5 flex h-28 w-28 cursor-pointer items-center justify-center"
-        >
-          <div
-            ref={sealRing}
-            aria-hidden
-            className="absolute inset-0 rounded-full border-2 opacity-65 transition-transform duration-500 group-hover:scale-110"
-            style={{ borderColor: "var(--inv-accent)" }}
-          />
-          <div
-            aria-hidden
-            className="absolute inset-1.5 animate-ping rounded-full opacity-15"
-            style={{ background: "var(--inv-accent)", animationDuration: "3s" }}
-          />
-          {template.slug === "classic-floral" ? (
-            <div className="relative flex h-28 w-28 items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/templates/planessential/monogram-frame.svg" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
-              <span className="relative text-xl font-semibold" style={{ fontFamily: "var(--inv-latin)", color: "var(--inv-primary)" }}>{initials || "✦"}</span>
-            </div>
-          ) : photo ? (
-            <div className="relative h-24 w-24 overflow-hidden rounded-full shadow-md ring-2 ring-offset-2" style={{ ["--tw-ring-color" as string]: "var(--inv-accent)" }}>
-              {photo === "placeholder:curtains-cover" ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/templates/champagne-curtains/cover.jpg" alt={names} className="h-full w-full object-cover object-[center_20%] transition-transform duration-500 group-hover:scale-105" />
-              ) : (
-                <Photo src={photo} alt={names} label="" className="object-[center_20%] transition-transform duration-500 group-hover:scale-105" />
-              )}
-            </div>
-          ) : (
-            <WaxSeal size={82} color={e.seal} initials={initials} />
-          )}
-        </div>
-
-        {/* Couple Names */}
-        <h1 className="relative z-10 text-2xl leading-[1.65] sm:text-[1.75rem]" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-primary)" }}>
-          {names}
-        </h1>
-        <div className="relative z-10 mt-1.5 flex justify-center" style={{ color: "var(--inv-accent)" }}>
-          {template.family === "marble" ? (
-            <GoldDivider width={190} />
-          ) : template.family === "curtains" ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src="/templates/champagne-curtains/divider.png" alt="" className="h-auto w-[160px] select-none object-contain" />
-          ) : (
-            <KbachDivider width={180} />
-          )}
-        </div>
-
-        {/* Khmer Guest Plaque */}
-        {guestLine ? (
-          template.family === "curtains" ? (
-            <div className="relative z-10 mt-4 flex aspect-[4/1] w-full max-w-[250px] items-center justify-center px-7">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/templates/champagne-curtains/name-frame.png" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
-              <p className="relative z-10 max-w-full truncate py-1 text-xs leading-[1.9] text-[#364153] sm:text-[13px]" style={{ fontFamily: "var(--inv-display)" }}>
-                {guestLine}
-              </p>
-            </div>
-          ) : (
+      {/* BESPOKE OUTER COVER ARCHITECTURES — Each style has its own distinct physical layout & animation */}
+      {effectiveStyle === "envelope" ? (
+        /* 1. REAL 3D PHYSICAL WAX-SEALED LUXURY ENVELOPE */
+        <div className="relative z-10 flex w-full max-w-[360px] flex-col items-center px-4" style={{ perspective: "1400px" }}>
+          <p className="mb-3 text-xs font-medium tracking-widest uppercase opacity-80" style={{ color: "var(--inv-primary)" }}>{kicker}</p>
+          <div ref={rightDoor} className="relative aspect-[1.42/1] w-full will-change-transform" style={{ transformStyle: "preserve-3d" }}>
+            {/* Envelope back paper */}
             <div
-              className="relative z-10 mt-4 rounded-lg px-5 py-1.5 text-xs font-medium"
+              className="absolute inset-0 rounded-xl shadow-[0_32px_70px_-16px_rgba(35,18,8,0.48)]"
               style={{
-                background: "color-mix(in oklab, var(--inv-accent) 12%, transparent)",
-                border: "1px solid color-mix(in oklab, var(--inv-accent) 45%, transparent)",
-                color: "var(--inv-ink)",
+                background: "linear-gradient(160deg, #FBF6EC 0%, #EFE2CC 100%)",
+                border: "1.5px solid color-mix(in oklab, var(--inv-accent) 70%, transparent)",
+              }}
+            />
+            {/* Sliding Inner Invitation Card peeking inside pocket */}
+            <div
+              ref={centerCard}
+              className="absolute inset-x-3 bottom-3 top-2 flex flex-col items-center justify-center rounded-lg px-4 py-3 text-center shadow-md will-change-transform"
+              style={{
+                background: "linear-gradient(180deg, #FFFFFF 0%, #FDF9F1 100%)",
+                border: "1px solid color-mix(in oklab, var(--inv-accent) 55%, transparent)",
               }}
             >
-              {guestLine}
+              <span style={{ color: "var(--inv-accent)" }}><ChanFlower size={20} /></span>
+              <h1 className="mt-1 text-lg leading-[1.6] sm:text-xl" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-primary)" }}>
+                {names}
+              </h1>
+              {guestLine ? (
+                <p className="mt-1 max-w-full truncate text-xs font-medium opacity-80" style={{ color: "var(--inv-ink)" }}>
+                  {guestLine}
+                </p>
+              ) : null}
             </div>
-          )
-        ) : null}
-
-        {/* Open ធៀប CTA */}
-        <div className="relative z-10 mt-6 flex w-full flex-col items-center gap-2.5">
-          <button
-            ref={btn}
-            type="button"
-            disabled={opening}
-            onClick={open}
-            className="w-full max-w-[220px] rounded-full px-8 py-3 text-base font-medium shadow-[0_14px_30px_-8px_rgba(122,74,46,0.48)] transition-all duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-60"
+            {/* Left & Right folded inner envelope flaps */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-xl"
+              style={{
+                background: "linear-gradient(135deg, #F4E8D4 0%, #E7D5B9 100%)",
+                clipPath: "polygon(0 0, 52% 52%, 0 100%)",
+              }}
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-xl"
+              style={{
+                background: "linear-gradient(225deg, #F4E8D4 0%, #E7D5B9 100%)",
+                clipPath: "polygon(100% 0, 48% 52%, 100% 100%)",
+              }}
+            />
+            {/* Bottom V-pocket fold with gold trim & printed guest address */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-end rounded-xl pb-4"
+              style={{
+                background: "linear-gradient(180deg, #F7ECDA 0%, #ECDAC0 100%)",
+                clipPath: "polygon(0 100%, 50% 44%, 100% 100%)",
+                filter: "drop-shadow(0 -2px 6px rgba(60,35,12,0.12))",
+              }}
+            >
+              {guestLine ? (
+                <p className="max-w-[78%] truncate py-0.5 text-xs leading-[1.8] sm:text-[13px]" style={{ fontFamily: "var(--inv-display)", color: "#4A3420" }}>
+                  {guestLine}
+                </p>
+              ) : null}
+            </div>
+            {/* 3D Top Triangular Flap (flips upward on open!) */}
+            <div
+              ref={leftDoor}
+              onClick={open}
+              className="absolute inset-x-0 top-0 h-[58%] origin-top cursor-pointer rounded-t-xl will-change-transform"
+              style={{
+                background: "linear-gradient(180deg, #FCF7EE 0%, #EBD7B8 100%)",
+                clipPath: "polygon(0 0, 100% 0, 50% 100%)",
+                filter: "drop-shadow(0 8px 16px rgba(45,25,10,0.22))",
+                transformStyle: "preserve-3d",
+              }}
+            />
+            {/* Tactile 3D Wax Seal right at the flap tip */}
+            <button
+              ref={btn}
+              type="button"
+              disabled={opening}
+              onClick={open}
+              aria-label={button}
+              className="group absolute left-1/2 top-[56%] z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-95"
+            >
+              <div ref={sealRing} className="relative flex items-center justify-center">
+                <span aria-hidden className="pointer-events-none absolute -inset-2 animate-ping rounded-full opacity-25" style={{ background: "var(--inv-accent)", animationDuration: "2.8s" }} />
+                <WaxSeal size={76} color={e.seal} initials={initials} />
+              </div>
+            </button>
+          </div>
+          {/* Clean CTA below the physical envelope */}
+          <div className="mt-7 flex flex-col items-center gap-2">
+            <button
+              type="button"
+              disabled={opening}
+              onClick={open}
+              className="rounded-full px-8 py-2.5 text-sm font-medium shadow-lg transition-all duration-200 hover:scale-[1.03] active:scale-95"
+              style={{
+                background: "linear-gradient(135deg, var(--inv-primary), color-mix(in oklab, var(--inv-primary) 72%, var(--inv-accent)))",
+                border: "1px solid color-mix(in oklab, var(--inv-accent) 65%, transparent)",
+                color: "var(--inv-on-primary)",
+                fontFamily: "var(--inv-body)",
+              }}
+            >
+              {button}
+            </button>
+            <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="text-xs underline underline-offset-4 opacity-70 hover:opacity-100" style={{ color: "var(--inv-muted)" }}>
+              {skipLabel}
+            </button>
+          </div>
+        </div>
+      ) : effectiveStyle === "book" ? (
+        /* 2. ROYAL HARDCOVER WEDDING FOLIO BOOK (Turns open from left spine in 3D!) */
+        <div className="relative z-10 mx-4 w-full max-w-[345px]" style={{ perspective: "2000px" }}>
+          <div
+            ref={centerCard}
+            className="relative flex min-h-[470px] flex-col items-center justify-between overflow-hidden rounded-r-2xl rounded-l-md py-10 pl-11 pr-7 text-center will-change-transform"
             style={{
-              background: "linear-gradient(135deg, var(--inv-primary), color-mix(in oklab, var(--inv-primary) 70%, var(--inv-accent)))",
-              border: "1px solid color-mix(in oklab, var(--inv-accent) 65%, transparent)",
-              color: "var(--inv-on-primary)",
-              fontFamily: "var(--inv-body)",
+              background: "linear-gradient(145deg, color-mix(in oklab, var(--inv-primary) 88%, #1C120C) 0%, color-mix(in oklab, var(--inv-primary) 68%, #0E0906) 100%)",
+              color: "#FCECC9",
+              border: "1.5px solid rgba(235,199,124,0.55)",
+              boxShadow: "10px 0 0 -2px #FAF3E5, 13px 0 0 -2px rgba(182,138,69,0.55), 16px 0 0 -2px #F4E9D4, 0 36px 80px -18px rgba(15,8,4,0.65)",
             }}
           >
-            {button}
-          </button>
-          <button
-            type="button"
-            onClick={() => { if (!active.current) onOpenedEarly(); finish(); }}
-            className="text-xs underline underline-offset-4 opacity-75 transition-opacity hover:opacity-100"
-            style={{ color: "var(--inv-muted)" }}
-          >
-            {skipLabel}
-          </button>
+            {/* Ribbed Leather & Gold Book Spine */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 w-7 border-r"
+              style={{
+                background: "linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(255,220,150,0.14) 55%, rgba(0,0,0,0.28) 100%)",
+                borderColor: "rgba(235,199,124,0.55)",
+              }}
+            >
+              <span className="absolute inset-x-0 top-14 h-0.5 bg-[#EBC77C]/60" />
+              <span className="absolute inset-x-0 top-16 h-0.5 bg-[#EBC77C]/40" />
+              <span className="absolute inset-x-0 bottom-14 h-0.5 bg-[#EBC77C]/60" />
+              <span className="absolute inset-x-0 bottom-16 h-0.5 bg-[#EBC77C]/40" />
+            </div>
+            {/* Hanging Gold Satin Bookmark Ribbon */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute right-7 top-0 h-14 w-3.5 shadow-md"
+              style={{
+                background: "linear-gradient(180deg, #E2BC72 0%, #B68A45 100%)",
+                clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)",
+              }}
+            />
+            {/* Inner Gold Foil Book Frame */}
+            <div aria-hidden className="pointer-events-none absolute inset-4 left-10 rounded-r-xl border border-[#EBC77C]/40" />
+
+            <div className="relative z-10 flex flex-col items-center">
+              <span className="text-[#EBC77C]"><ChanFlower size={26} /></span>
+              <p className="mt-2 text-xs tracking-widest text-[#F3D79B]/90">{kicker}</p>
+            </div>
+
+            <div ref={sealRing} className="relative z-10 my-4 flex flex-col items-center">
+              <h1 className="text-2xl leading-[1.7] text-[#FFF4DA] sm:text-[1.8rem]" style={{ fontFamily: "var(--inv-display)", textShadow: "0 2px 14px rgba(0,0,0,0.45)" }}>
+                {names}
+              </h1>
+              <div className="mt-2 text-[#EBC77C]"><GoldDivider width={160} /></div>
+              {guestLine ? (
+                <p className="mt-4 max-w-[230px] truncate rounded-full border border-[#EBC77C]/45 bg-black/20 px-4 py-1 text-xs leading-[1.9] text-[#FCECC9]" style={{ fontFamily: "var(--inv-display)" }}>
+                  {guestLine}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="relative z-10 flex w-full flex-col items-center gap-2">
+              <button
+                ref={btn}
+                type="button"
+                disabled={opening}
+                onClick={open}
+                className="w-full max-w-[210px] rounded-full px-7 py-2.5 text-sm font-semibold text-[#2A1B0E] shadow-lg transition-transform duration-200 hover:scale-[1.03] active:scale-95"
+                style={{ background: "linear-gradient(135deg, #F8E0A8 0%, #D9A441 100%)", fontFamily: "var(--inv-body)" }}
+              >
+                {button}
+              </button>
+              <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="text-xs text-[#EBC77C]/75 underline underline-offset-4 hover:text-[#FCECC9]">
+                {skipLabel}
+              </button>
+            </div>
+          </div>
+          <div ref={leftDoor} className="hidden" />
+          <div ref={rightDoor} className="hidden" />
         </div>
-      </div>
+      ) : effectiveStyle === "curtains" ? (
+        /* 3. GRAND STAGE SILK CURTAINS (No heavy box — floating golden typography over parted silk!) */
+        <>
+          <div
+            ref={leftDoor}
+            className="absolute inset-y-0 left-0 w-1/2 origin-left overflow-hidden will-change-transform shadow-[16px_0_48px_rgba(35,18,6,0.32)]"
+            style={{
+              background:
+                "linear-gradient(90deg, #D5B88E 0%, #F4E6CE 18%, #DFC39A 38%, #FAF1E2 58%, #D8BC92 78%, #EFE0C6 100%)",
+              borderRight: "2px solid rgba(212,167,85,0.75)",
+            }}
+          />
+          <div
+            ref={rightDoor}
+            className="absolute inset-y-0 right-0 w-1/2 origin-right overflow-hidden will-change-transform shadow-[-16px_0_48px_rgba(35,18,6,0.32)]"
+            style={{
+              background:
+                "linear-gradient(270deg, #D5B88E 0%, #F4E6CE 18%, #DFC39A 38%, #FAF1E2 58%, #D8BC92 78%, #EFE0C6 100%)",
+              borderLeft: "2px solid rgba(212,167,85,0.75)",
+            }}
+          />
+          <div ref={centerCard} className="relative z-10 mx-5 flex w-full max-w-[340px] flex-col items-center text-center will-change-transform">
+            <span style={{ color: "#9C6B2F" }}><ChanFlower size={30} /></span>
+            <p className="mt-2 text-xs font-semibold tracking-widest text-[#7A4A2E]">{kicker}</p>
+            <div
+              onClick={open}
+              ref={sealRing}
+              className="group relative my-5 flex h-28 w-28 cursor-pointer items-center justify-center rounded-full p-1.5 shadow-[0_14px_36px_rgba(90,50,20,0.3)] ring-2 ring-[#C9963B]/70"
+              style={{ background: "rgba(255,252,245,0.9)" }}
+            >
+              {photo ? (
+                <div className="h-full w-full overflow-hidden rounded-full">
+                  {photo === "placeholder:curtains-cover" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/templates/champagne-curtains/cover.jpg" alt={names} className="h-full w-full object-cover object-[center_20%]" />
+                  ) : (
+                    <Photo src={photo} alt={names} label="" className="object-[center_20%]" />
+                  )}
+                </div>
+              ) : (
+                <WaxSeal size={84} color={e.seal} initials={initials} />
+              )}
+            </div>
+            <h1 className="text-2xl leading-[1.7] text-[#4E2F1A] drop-shadow-[0_1px_0_rgba(255,255,255,0.85)] sm:text-3xl" style={{ fontFamily: "var(--inv-display)" }}>
+              {names}
+            </h1>
+            {guestLine ? (
+              <div className="relative mt-4 flex aspect-[4/1] w-full max-w-[260px] items-center justify-center px-7">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/templates/champagne-curtains/name-frame.png" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-md" />
+                <p className="relative z-10 max-w-full truncate py-1 text-xs leading-[1.9] text-[#364153] sm:text-[13px]" style={{ fontFamily: "var(--inv-display)" }}>
+                  {guestLine}
+                </p>
+              </div>
+            ) : null}
+            <button
+              ref={btn}
+              type="button"
+              disabled={opening}
+              onClick={open}
+              className="mt-6 w-full max-w-[220px] rounded-full px-8 py-3 text-base font-medium text-white shadow-[0_14px_30px_-8px_rgba(122,74,46,0.52)] transition-transform duration-200 hover:scale-[1.03] active:scale-95"
+              style={{ background: "linear-gradient(135deg, #8B572A 0%, #C6934B 100%)", fontFamily: "var(--inv-body)" }}
+            >
+              {button}
+            </button>
+            <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="mt-2.5 text-xs text-[#6B4423] underline underline-offset-4 opacity-80 hover:opacity-100">
+              {skipLabel}
+            </button>
+          </div>
+        </>
+      ) : effectiveStyle === "archgate" ? (
+        /* 4. ROYAL KHMER PALACE ARCHWAY GATE (Twin palace doors + brass rings — no floating box!) */
+        <>
+          <div
+            ref={leftDoor}
+            className="absolute inset-y-0 left-0 w-1/2 origin-left overflow-hidden will-change-transform shadow-[14px_0_45px_rgba(20,10,4,0.4)]"
+            style={{
+              background: "linear-gradient(180deg, color-mix(in oklab, var(--inv-primary) 72%, #1E130B) 0%, color-mix(in oklab, var(--inv-primary) 54%, #120B06) 100%)",
+              borderRight: "2px solid rgba(235,199,124,0.8)",
+            }}
+          >
+            <div aria-hidden className="pointer-events-none absolute inset-y-10 left-5 right-3 rounded-tl-[160px] border-2 border-r-0 border-[#EBC77C]/55" />
+            <div aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-14 w-14 -translate-y-1/2 rounded-full border-[3px] border-[#F6D68B] shadow-[0_0_16px_rgba(246,214,139,0.45)]" />
+          </div>
+          <div
+            ref={rightDoor}
+            className="absolute inset-y-0 right-0 w-1/2 origin-right overflow-hidden will-change-transform shadow-[-14px_0_45px_rgba(20,10,4,0.4)]"
+            style={{
+              background: "linear-gradient(180deg, color-mix(in oklab, var(--inv-primary) 72%, #1E130B) 0%, color-mix(in oklab, var(--inv-primary) 54%, #120B06) 100%)",
+              borderLeft: "2px solid rgba(235,199,124,0.8)",
+            }}
+          >
+            <div aria-hidden className="pointer-events-none absolute inset-y-10 left-3 right-5 rounded-tr-[160px] border-2 border-l-0 border-[#EBC77C]/55" />
+            <div aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-14 w-14 -translate-y-1/2 rounded-full border-[3px] border-[#F6D68B] shadow-[0_0_16px_rgba(246,214,139,0.45)]" />
+          </div>
+          <div ref={centerCard} className="relative z-10 mx-4 flex w-full max-w-[330px] flex-col items-center justify-between py-12 text-center text-[#FFF3D4] will-change-transform">
+            <div className="flex flex-col items-center">
+              <span className="text-[#F6D68B]"><ChanFlower size={30} /></span>
+              <p className="mt-2 text-xs tracking-widest text-[#F6D68B]/90">{kicker}</p>
+              <h1 className="mt-2 text-2xl leading-[1.7] text-[#FFF5DD] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] sm:text-3xl" style={{ fontFamily: "var(--inv-display)" }}>
+                {names}
+              </h1>
+            </div>
+            <button
+              ref={btn}
+              type="button"
+              disabled={opening}
+              onClick={open}
+              className="group relative my-10 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#F6D68B] bg-black/35 text-xs font-semibold text-[#FFF4D6] shadow-[0_0_32px_rgba(246,214,139,0.4)] backdrop-blur-md transition-transform duration-300 hover:scale-110 active:scale-95"
+              style={{ fontFamily: "var(--inv-body)" }}
+            >
+              <span ref={sealRing} className="pointer-events-none absolute -inset-2 rounded-full border border-[#F6D68B]/50" />
+              {button}
+            </button>
+            <div className="flex flex-col items-center gap-2">
+              {guestLine ? (
+                <p className="max-w-[260px] truncate rounded-full border border-[#F6D68B]/45 bg-black/35 px-5 py-1.5 text-xs leading-[1.9] text-[#FFF3D4] backdrop-blur-sm" style={{ fontFamily: "var(--inv-display)" }}>
+                  {guestLine}
+                </p>
+              ) : null}
+              <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="text-xs text-[#F6D68B]/80 underline underline-offset-4 hover:text-white">
+                {skipLabel}
+              </button>
+            </div>
+          </div>
+        </>
+      ) : effectiveStyle === "blossom" ? (
+        /* 5. LUMINOUS ORBITAL HALO MEDALLION (Full-bleed circular ring — no rectangular card!) */
+        <div className="relative z-10 mx-4 flex flex-col items-center text-center">
+          <div
+            ref={centerCard}
+            className="relative flex h-[340px] w-[340px] max-w-[88vw] max-h-[88vw] flex-col items-center justify-center rounded-full px-8 text-center backdrop-blur-xl will-change-transform"
+            style={{
+              background: "radial-gradient(circle, color-mix(in oklab, var(--inv-surface) 94%, white) 0%, color-mix(in oklab, var(--inv-surface) 82%, transparent) 100%)",
+              border: "1.5px solid color-mix(in oklab, var(--inv-accent) 75%, transparent)",
+              boxShadow: "0 0 0 10px color-mix(in oklab, var(--inv-accent) 14%, transparent), 0 0 55px color-mix(in oklab, var(--inv-accent) 32%, transparent)",
+            }}
+          >
+            <span ref={sealRing} aria-hidden className="pointer-events-none absolute -inset-4 rounded-full border border-dashed opacity-55" style={{ borderColor: "var(--inv-accent)" }} />
+            <span style={{ color: "var(--inv-accent)" }}><ChanFlower size={26} /></span>
+            <p className="mt-1.5 text-[11px] font-medium tracking-wider" style={{ color: "var(--inv-primary)" }}>{kicker}</p>
+            <h1 className="mt-2 text-2xl leading-[1.6] sm:text-[1.7rem]" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-primary)" }}>
+              {names}
+            </h1>
+            {guestLine ? (
+              <p className="mt-2 max-w-[230px] truncate py-0.5 text-xs leading-[1.8]" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-ink)" }}>
+                {guestLine}
+              </p>
+            ) : null}
+            <button
+              ref={btn}
+              type="button"
+              disabled={opening}
+              onClick={open}
+              className="mt-4 rounded-full px-7 py-2.5 text-sm font-medium shadow-md transition-transform duration-200 hover:scale-[1.04] active:scale-95"
+              style={{
+                background: "linear-gradient(135deg, var(--inv-primary), color-mix(in oklab, var(--inv-primary) 70%, var(--inv-accent)))",
+                color: "var(--inv-on-primary)",
+                fontFamily: "var(--inv-body)",
+              }}
+            >
+              {button}
+            </button>
+            <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="mt-2 text-[11px] underline underline-offset-4 opacity-70 hover:opacity-100" style={{ color: "var(--inv-muted)" }}>
+              {skipLabel}
+            </button>
+          </div>
+          <div ref={leftDoor} className="hidden" />
+          <div ref={rightDoor} className="hidden" />
+        </div>
+      ) : effectiveStyle === "fade" ? (
+        /* 6. CINEMATIC EDITORIAL FULL-BLEED MAGAZINE POSTER (No box, full photo + bottom editorial typography) */
+        <div className="relative z-10 flex h-full w-full flex-col justify-end overflow-hidden">
+          {photo ? (
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+              {photo === "placeholder:curtains-cover" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/templates/champagne-curtains/cover.jpg" alt="" className="h-full w-full object-cover object-[center_20%]" />
+              ) : (
+                <Photo src={photo} alt="" className="h-full w-full object-cover object-[center_20%]" />
+              )}
+            </div>
+          ) : null}
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
+          <div ref={centerCard} className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-6 pb-14 text-center text-white will-change-transform">
+            <p className="text-xs tracking-[0.2em] uppercase text-white/80">{kicker}</p>
+            <h1 className="mt-2 text-3xl leading-[1.6] text-white sm:text-4xl" style={{ fontFamily: "var(--inv-display)" }}>
+              {names}
+            </h1>
+            {guestLine ? (
+              <p className="mt-3 max-w-full truncate rounded-full border border-white/30 bg-white/10 px-5 py-1 text-xs leading-[1.9] text-white backdrop-blur-md" style={{ fontFamily: "var(--inv-display)" }}>
+                {guestLine}
+              </p>
+            ) : null}
+            <button
+              ref={btn}
+              type="button"
+              disabled={opening}
+              onClick={open}
+              className="mt-6 w-full max-w-[230px] rounded-full border border-white/50 bg-white/20 px-8 py-3 text-sm font-medium text-white backdrop-blur-md transition-all duration-200 hover:bg-white/30 active:scale-95"
+              style={{ fontFamily: "var(--inv-body)" }}
+            >
+              {button}
+            </button>
+            <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="mt-2.5 text-xs text-white/75 underline underline-offset-4 hover:text-white">
+              {skipLabel}
+            </button>
+          </div>
+          <div ref={leftDoor} className="hidden" />
+          <div ref={rightDoor} className="hidden" />
+        </div>
+      ) : (
+        /* 7. CLASSIC 3D GATEFOLD DOORS + ORNATE KHMER KBACH CARD */
+        <>
+          <div
+            ref={leftDoor}
+            className="absolute inset-y-0 left-0 w-1/2 origin-left overflow-hidden will-change-transform shadow-[12px_0_40px_rgba(40,22,8,0.18)]"
+            style={{
+              ...doorStyle,
+              borderRight: "1px solid color-mix(in oklab, var(--inv-accent) 55%, transparent)",
+            }}
+          >
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-3 right-2 rounded-l-2xl border border-r-0"
+              style={{ borderColor: "color-mix(in oklab, var(--inv-accent) 35%, transparent)" }}
+            />
+          </div>
+          <div
+            ref={rightDoor}
+            className="absolute inset-y-0 right-0 w-1/2 origin-right overflow-hidden will-change-transform shadow-[-12px_0_40px_rgba(40,22,8,0.18)]"
+            style={{
+              ...doorStyle,
+              borderLeft: "1px solid color-mix(in oklab, var(--inv-accent) 55%, transparent)",
+            }}
+          >
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-3 left-2 rounded-r-2xl border border-l-0"
+              style={{ borderColor: "color-mix(in oklab, var(--inv-accent) 35%, transparent)" }}
+            />
+          </div>
+          <div
+            ref={centerCard}
+            className="relative z-10 mx-4 flex w-full max-w-[370px] flex-col items-center overflow-hidden rounded-2xl px-7 py-9 text-center backdrop-blur-xl sm:px-9 sm:py-10"
+            style={{
+              background:
+                template.family === "curtains"
+                  ? "linear-gradient(180deg, rgba(255,253,249,0.94) 0%, rgba(250,242,229,0.92) 100%)"
+                  : "color-mix(in oklab, var(--inv-surface) 92%, transparent)",
+              border: "1.5px solid color-mix(in oklab, var(--inv-accent) 75%, transparent)",
+              boxShadow:
+                "inset 0 0 0 6px color-mix(in oklab, var(--inv-surface) 75%, transparent), inset 0 0 0 7.5px color-mix(in oklab, var(--inv-accent) 45%, transparent), 0 32px 80px -20px rgba(40,22,8,0.42)",
+            }}
+          >
+            <div aria-hidden className="pointer-events-none" style={{ color: "var(--inv-accent)" }}>
+              {template.family === "marble" ? (
+                <>
+                  <GoldCorner size={54} style={{ position: "absolute", left: 6, top: 6 }} />
+                  <GoldCorner size={54} style={{ position: "absolute", right: 6, top: 6, transform: "scaleX(-1)" }} />
+                  <GoldCorner size={54} style={{ position: "absolute", left: 6, bottom: 6, transform: "scaleY(-1)" }} />
+                  <GoldCorner size={54} style={{ position: "absolute", right: 6, bottom: 6, transform: "scale(-1,-1)" }} />
+                </>
+              ) : (
+                <KbachFrame inset={8} size={62} className="opacity-80" />
+              )}
+            </div>
+            <div className="relative z-10 flex flex-col items-center">
+              <span style={{ color: "var(--inv-accent)" }}><ChanFlower size={26} /></span>
+              <p className="mt-2 text-xs font-medium tracking-wide sm:text-sm" style={{ color: "var(--inv-primary)" }}>{kicker}</p>
+            </div>
+            <div onClick={open} className="group relative z-10 my-5 flex h-28 w-28 cursor-pointer items-center justify-center">
+              <div ref={sealRing} aria-hidden className="absolute inset-0 rounded-full border-2 opacity-65 transition-transform duration-500 group-hover:scale-110" style={{ borderColor: "var(--inv-accent)" }} />
+              <div aria-hidden className="absolute inset-1.5 animate-ping rounded-full opacity-15" style={{ background: "var(--inv-accent)", animationDuration: "3s" }} />
+              {template.slug === "classic-floral" ? (
+                <div className="relative flex h-28 w-28 items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/templates/planessential/monogram-frame.svg" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+                  <span className="relative text-xl font-semibold" style={{ fontFamily: "var(--inv-latin)", color: "var(--inv-primary)" }}>{initials || "✦"}</span>
+                </div>
+              ) : photo ? (
+                <div className="relative h-24 w-24 overflow-hidden rounded-full shadow-md ring-2 ring-offset-2" style={{ ["--tw-ring-color" as string]: "var(--inv-accent)" }}>
+                  {photo === "placeholder:curtains-cover" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/templates/champagne-curtains/cover.jpg" alt={names} className="h-full w-full object-cover object-[center_20%] transition-transform duration-500 group-hover:scale-105" />
+                  ) : (
+                    <Photo src={photo} alt={names} label="" className="object-[center_20%] transition-transform duration-500 group-hover:scale-105" />
+                  )}
+                </div>
+              ) : (
+                <WaxSeal size={82} color={e.seal} initials={initials} />
+              )}
+            </div>
+            <h1 className="relative z-10 text-2xl leading-[1.65] sm:text-[1.75rem]" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-primary)" }}>
+              {names}
+            </h1>
+            <div className="relative z-10 mt-1.5 flex justify-center" style={{ color: "var(--inv-accent)" }}>
+              {template.family === "marble" ? (
+                <GoldDivider width={190} />
+              ) : template.family === "curtains" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/templates/champagne-curtains/divider.png" alt="" className="h-auto w-[160px] select-none object-contain" />
+              ) : (
+                <KbachDivider width={180} />
+              )}
+            </div>
+            {guestLine ? (
+              template.family === "curtains" ? (
+                <div className="relative z-10 mt-4 flex aspect-[4/1] w-full max-w-[250px] items-center justify-center px-7">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/templates/champagne-curtains/name-frame.png" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+                  <p className="relative z-10 max-w-full truncate py-1 text-xs leading-[1.9] text-[#364153] sm:text-[13px]" style={{ fontFamily: "var(--inv-display)" }}>
+                    {guestLine}
+                  </p>
+                </div>
+              ) : (
+                <div
+                  className="relative z-10 mt-4 rounded-lg px-5 py-1.5 text-xs font-medium"
+                  style={{
+                    background: "color-mix(in oklab, var(--inv-accent) 12%, transparent)",
+                    border: "1px solid color-mix(in oklab, var(--inv-accent) 45%, transparent)",
+                    color: "var(--inv-ink)",
+                  }}
+                >
+                  {guestLine}
+                </div>
+              )
+            ) : null}
+            <div className="relative z-10 mt-6 flex w-full flex-col items-center gap-2.5">
+              <button
+                ref={btn}
+                type="button"
+                disabled={opening}
+                onClick={open}
+                className="w-full max-w-[220px] rounded-full px-8 py-3 text-base font-medium shadow-[0_14px_30px_-8px_rgba(122,74,46,0.48)] transition-all duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-60"
+                style={{
+                  background: "linear-gradient(135deg, var(--inv-primary), color-mix(in oklab, var(--inv-primary) 70%, var(--inv-accent)))",
+                  border: "1px solid color-mix(in oklab, var(--inv-accent) 65%, transparent)",
+                  color: "var(--inv-on-primary)",
+                  fontFamily: "var(--inv-body)",
+                }}
+              >
+                {button}
+              </button>
+              <button
+                type="button"
+                onClick={() => { if (!active.current) onOpenedEarly(); finish(); }}
+                className="text-xs underline underline-offset-4 opacity-75 transition-opacity hover:opacity-100"
+                style={{ color: "var(--inv-muted)" }}
+              >
+                {skipLabel}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

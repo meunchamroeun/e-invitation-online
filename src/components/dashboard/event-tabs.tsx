@@ -10,7 +10,7 @@ export function EventTabs({ id, labels, allowed }: { id: string; labels: Record<
   const tabs = ["overview", "builder", "templates", "guests", "rsvp", "seating", "checkin", "gifts", "budget", "analytics", "settings"].filter((k) => allowed.includes(k));
   return (
     <nav className="-mx-4 mb-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" aria-label="Event">
-      <ul className="flex w-full items-center gap-1 rounded-2xl bg-[#EAE5DC] p-1">
+      <ul className="flex w-max min-w-full items-center gap-1 rounded-2xl bg-[#EAE5DC] p-1 lg:w-full">
         {tabs.map((k) => {
           const href = k === "overview" ? base : `${base}/${k}`;
           const active = k === "overview" ? path === base : path.startsWith(href);

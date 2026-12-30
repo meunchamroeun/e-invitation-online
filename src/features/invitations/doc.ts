@@ -124,12 +124,13 @@ export const InvitationDocSchema = z.object({
       .partial()
       .optional(),
     envelope: z.boolean().default(true),
+    openStyle: z.enum(["auto", "scratch", "archgate", "gatefold", "curtains", "envelope", "book", "blossom", "fade"]).optional(),
     music: z.object({ src: MediaRef.default(""), title: z.string().max(120).default("") }).default({ src: "", title: "" }),
     khmerNumerals: z.boolean().default(true),
     motion: z
       .object({
         level: z.enum(["full", "subtle", "off"]).default("full"),
-        particles: z.enum(["auto", "petals", "lotus", "gold", "stars", "confetti", "leaves", "none"]).default("auto"),
+        particles: z.enum(["auto", "petals", "lotus", "romduol", "butterflies", "hearts", "sakura", "lanterns", "sparkles", "gold", "stars", "confetti", "leaves", "none"]).default("auto"),
       })
       .default({ level: "full", particles: "auto" }),
   }),

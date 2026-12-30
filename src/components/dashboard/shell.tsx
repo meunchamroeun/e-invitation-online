@@ -63,7 +63,7 @@ export function DashboardShell({ t, nav, locale, user, unread, children }: {
         <div className="flex-1">{NavList}</div>
         {UserBox}
       </aside>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-[#F5F3EF]/90 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-3 border-b border-line bg-[#F5F3EF]/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
         <button onClick={() => setOpen(true)} aria-label={nav.menu} className="rounded-full p-2 hover:bg-black/5"><Menu className="h-5 w-5" /></button>
         <Link href="/dashboard"><Logo compact /></Link>
         <Link href="/dashboard/notifications" className="relative ml-auto rounded-full p-2 hover:bg-black/5" aria-label={t.notifications}>
@@ -73,14 +73,14 @@ export function DashboardShell({ t, nav, locale, user, unread, children }: {
       {open ? (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[280px] flex-col gap-6 bg-[#F5F3EF] px-3 py-5 shadow-2xl">
+          <div className="absolute inset-y-0 left-0 flex w-[280px] flex-col gap-6 bg-[#F5F3EF] px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pt-[max(1.25rem,env(safe-area-inset-top))] shadow-2xl">
             <div className="flex items-center justify-between px-2"><Logo /><button onClick={() => setOpen(false)} className="rounded-full p-2" aria-label="Close"><X className="h-5 w-5" /></button></div>
             <div className="flex-1">{NavList}</div>
             {UserBox}
           </div>
         </div>
       ) : null}
-      <div className="lg:pl-[248px]">
+      <div className="min-w-0 lg:pl-[248px]">
         <main className="mx-auto w-full max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>

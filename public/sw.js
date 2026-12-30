@@ -1,4 +1,4 @@
-const CACHE = "theab-pwa-v1";
+const CACHE = "theab-pwa-v2";
 const PRECACHE = ["/icon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -20,8 +20,8 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/i/") || url.pathname.startsWith("/dashboard")) return;
 
-  // Cache-first for static template assets & icons; network-first for pages.
-  if (url.pathname.startsWith("/templates/") || url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icon")) {
+  // Cache-first for static template media & icons only (never intercept /_next/static/ chunks).
+  if (url.pathname.startsWith("/templates/") || url.pathname.startsWith("/icon")) {
     event.respondWith(
       caches.match(req).then((cached) => cached || fetch(req).then((res) => {
         if (res.ok) {

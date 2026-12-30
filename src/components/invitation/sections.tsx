@@ -206,7 +206,7 @@ function HeroSection({ s, ctx }: { s: Extract<Section, { type: "hero" }>; ctx: C
       ? guestFullName(ctx)
       : ctx.locale === "km" ? "ភ្ញៀវកិត្តិយស" : "Honored Guest";
     return (
-      <div className="relative mx-auto flex min-h-[100svh] max-w-md flex-col items-center justify-start overflow-hidden px-6 pb-14 pt-16 text-center sm:pt-20">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-md flex-col items-center justify-start overflow-hidden px-6 pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-[max(4rem,env(safe-area-inset-top))] text-center sm:pt-20">
         <Reveal>
           <div className="relative mx-auto flex items-center justify-center">
             <span
@@ -634,7 +634,7 @@ function HeroSection({ s, ctx }: { s: Extract<Section, { type: "hero" }>; ctx: C
       ? guestFullName(ctx)
       : ctx.locale === "km" ? "ភ្ញៀវកិត្តិយស" : "Honored Guest";
     return (
-      <div className="relative mx-auto flex min-h-[100svh] max-w-md flex-col items-center justify-between overflow-hidden px-5 pb-16 pt-14 text-center">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-md flex-col items-center justify-between overflow-hidden px-5 pb-16 pt-[max(3.5rem,env(safe-area-inset-top))] text-center">
         {s.data.photo ? (
           <div
             aria-hidden
@@ -893,10 +893,10 @@ function CountdownSection({ s, ctx }: { s: Extract<Section, { type: "countdown" 
           <Reveal>
             <div className="mb-10 flex flex-col items-center gap-2" style={primary}>
               <p className="text-base sm:text-lg" style={display} suppressHydrationWarning>{monthLabel}</p>
-              <div className="flex items-center justify-center gap-4">
-                <span className="w-28 border-y py-1 text-xs font-semibold sm:text-sm" style={{ borderColor: "var(--inv-primary)" }} suppressHydrationWarning>{weekdayLabel}</span>
-                <span className="num text-5xl leading-none" style={display} suppressHydrationWarning>{dayStr}</span>
-                <span className="w-28 border-y py-1 text-xs font-semibold sm:text-sm" style={{ borderColor: "var(--inv-primary)" }} suppressHydrationWarning>{timeStr}</span>
+              <div className="flex w-full items-center justify-center gap-3 sm:gap-4">
+                <span className="min-w-0 max-w-28 flex-1 border-y py-1 text-xs font-semibold sm:text-sm" style={{ borderColor: "var(--inv-primary)" }} suppressHydrationWarning>{weekdayLabel}</span>
+                <span className="num shrink-0 text-5xl leading-none" style={display} suppressHydrationWarning>{dayStr}</span>
+                <span className="min-w-0 max-w-28 flex-1 border-y py-1 text-xs font-semibold sm:text-sm" style={{ borderColor: "var(--inv-primary)" }} suppressHydrationWarning>{timeStr}</span>
               </div>
               <p className="num text-base sm:text-lg" style={display} suppressHydrationWarning>{yearStr}</p>
             </div>
@@ -1350,7 +1350,7 @@ function GallerySection({ s, ctx }: { s: Extract<Section, { type: "gallery" }>; 
           role="dialog"
           aria-modal="true"
           onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/92 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
         >
           <div className="pointer-events-none absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-30 flex items-center justify-between">
             <div className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-md">
@@ -1376,7 +1376,7 @@ function GallerySection({ s, ctx }: { s: Extract<Section, { type: "gallery" }>; 
             }}
           >
             <button type="button" onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + photos.length) % photos.length); }} className="absolute left-2 z-20 rounded-full bg-white/15 p-2.5 text-white backdrop-blur-md transition-transform hover:scale-110" aria-label="Previous"><ChevronLeft /></button>
-            <div key={open} onClick={(e) => e.stopPropagation()} className="inv-photo-fade aspect-[3/4] max-h-[72vh] w-full overflow-hidden rounded-xl shadow-2xl">
+            <div key={open} onClick={(e) => e.stopPropagation()} className="inv-photo-fade aspect-[3/4] max-h-[72dvh] w-full overflow-hidden rounded-xl shadow-2xl">
               <Photo src={photos[open].src} alt={ctx.tx(photos[open].caption)} />
             </div>
             <button type="button" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % photos.length); }} className="absolute right-2 z-20 rounded-full bg-white/15 p-2.5 text-white backdrop-blur-md transition-transform hover:scale-110" aria-label="Next"><ChevronRight /></button>
@@ -1497,7 +1497,7 @@ function VenueSection({ s, ctx }: { s: Extract<Section, { type: "venue" }>; ctx:
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-3" onClick={() => setZoom(false)}>
           <button type="button" onClick={(e) => { e.stopPropagation(); setZoom(false); }} className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-30 grid size-11 place-items-center rounded-full bg-white/15 text-white" aria-label="Close"><X className="h-5 w-5" /></button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.data.mapImage} alt={ctx.d.map} className="max-h-[90vh] max-w-full rounded-lg object-contain" style={{ touchAction: "pinch-zoom" }} />
+          <img src={s.data.mapImage} alt={ctx.d.map} className="max-h-[90dvh] max-w-full rounded-lg object-contain" style={{ touchAction: "pinch-zoom" }} />
         </div>
       ) : null}
     </Shell>

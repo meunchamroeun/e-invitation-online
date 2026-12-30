@@ -11,7 +11,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createStore, useStore } from "zustand";
 import {
-  ArrowLeft, Ban, Bot, Check, ChevronDown, CloudOff, Copy, Eye, EyeOff, Flower2, GripVertical, History as HistoryIcon, Layers, Leaf, Loader2, Monitor, Music, Palette, PartyPopper, Pencil, Plus, Redo2, RotateCcw, Smartphone, Sparkles, Star, Tablet, Trash2, Undo2, AlertTriangle,
+  ArrowLeft, Ban, BookOpen, Bot, Check, ChevronDown, CloudOff, Columns2, Copy, Eye, EyeOff, Flame, Flower2, GripVertical, Heart, History as HistoryIcon, Layers, Leaf, Loader2, MailOpen, Monitor, Music, Palette, PartyPopper, Pencil, Play, Plus, Redo2, RotateCcw, Smartphone, Sparkles, Star, Tablet, Trash2, Undo2, AlertTriangle, Wand2,
 } from "lucide-react";
 import type { InvitationDoc, Section, SectionType } from "@/features/invitations/doc";
 import { SECTION_LABELS, SECTION_TYPES, blankSection } from "@/features/invitations/doc";
@@ -61,6 +61,7 @@ function BuilderEditor(props: BuilderProps) {
   const [panel, setPanel] = useState<"sections" | "theme" | "ai" | "versions">("sections");
   const [mobileView, setMobileView] = useState<"sections" | "edit" | "theme" | "ai" | "preview">("preview");
   const [aiOpen, setAiOpen] = useState(false);
+  const [replayCoverKey, setReplayCoverKey] = useState(0);
   const [media, setMedia] = useState(props.media);
   const [save, setSave] = useState<SaveState>("saved");
   const [saveErr, setSaveErr] = useState("");
@@ -466,6 +467,57 @@ function BuilderEditor(props: BuilderProps) {
             </button>
           );
         })}
+        {doc.theme.envelope ? (
+          <div className="space-y-2 border-t border-line/70 pt-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-medium text-muted">{L("រចនាបថបើកធៀប", "Opening style")}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileView("preview");
+                  setReplayCoverKey((n) => n + 1);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-gold-soft/55 px-2 py-1 text-[10px] font-semibold text-ink transition-colors hover:bg-gold-soft"
+              >
+                <Play className="h-2.5 w-2.5 fill-current text-gold-2" />
+                {L("សាកល្បង", "Replay")}
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {([
+                ["auto", L("តាមគំរូ", "Template"), Sparkles],
+                ["scratch", L("កោសបើក", "Scratch Open"), Sparkles],
+                ["archgate", L("ខ្លោងទ្វារមាស", "Royal Arch Gate"), Columns2],
+                ["gatefold", L("ទ្វារមាស 3D", "3D Gatefold"), Columns2],
+                ["curtains", L("វាំងននសូត្រ", "Silk Curtains"), Wand2],
+                ["envelope", L("ស្រោមសំបុត្រ", "Envelope"), MailOpen],
+                ["book", L("បើកសៀវភៅ", "Book Folio"), BookOpen],
+                ["blossom", L("ផ្ការីក & ពន្លឺ", "Blossom Arch"), Flower2],
+                ["fade", L("រលាយទន់ភ្លន់", "Minimal Glass"), Eye],
+              ] as const).map(([val, label, Icon]) => {
+                const active = (doc.theme.openStyle ?? "auto") === val;
+                return (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => {
+                      set({ ...doc, theme: { ...doc.theme, openStyle: val } }, "openStyle");
+                      setMobileView("preview");
+                      setReplayCoverKey((n) => n + 1);
+                    }}
+                    className={cn(
+                      "flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left text-[11px] font-medium transition-all",
+                      active ? "border-gold bg-gold-soft/45 text-ink shadow-xs" : "border-line bg-paper/40 text-ink-2 hover:bg-white",
+                    )}
+                  >
+                    <Icon className={cn("h-3.5 w-3.5 shrink-0", active ? "text-gold-2" : "text-muted")} />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
         <label className="flex items-center justify-between gap-3 pt-1 text-xs font-medium text-ink-2">
           <span>{L("ភាសាដើមរបស់ធៀប", "Default language")}</span>
           <div className="inline-flex rounded-xl bg-[#EFECE6] p-0.5">
@@ -500,6 +552,12 @@ function BuilderEditor(props: BuilderProps) {
               ["auto", L("តាមគំរូ", "Auto"), Sparkles],
               ["petals", L("ផ្កាកុលាប", "Petals"), Flower2],
               ["lotus", L("ផ្កាឈូក", "Lotus"), Flower2],
+              ["romduol", L("ផ្ការំដួល", "Romduol"), Flower2],
+              ["butterflies", L("មេអំបៅ", "Butterflies"), Sparkles],
+              ["hearts", L("បេះដូងអណ្ដែត", "Hearts"), Heart],
+              ["sakura", L("ផ្កាសាគូរ៉ា", "Sakura"), Flower2],
+              ["lanterns", L("គោមភ្លើង", "Lanterns"), Flame],
+              ["sparkles", L("ពន្លឺពេជ្រ", "Sparkles"), Sparkles],
               ["gold", L("ធូលីមាស", "Gold dust"), Sparkles],
               ["stars", L("ផ្កាយភ្លឺ", "Stars"), Star],
               ["confetti", L("ក្រដាសពណ៌", "Confetti"), PartyPopper],
@@ -573,7 +631,7 @@ function BuilderEditor(props: BuilderProps) {
   const width = device === "tablet" ? 768 : undefined;
   const preview = (
     <Frame title={L("មើលធៀប", "Invitation preview")} className="h-full w-full border-0">
-      <InvitationRenderer template={template} doc={doc} event={props.event} mode="editor" locale={previewLocale} selectedId={selected} onSelect={(id) => select(id, true)} />
+      <InvitationRenderer template={template} doc={doc} event={props.event} mode="editor" locale={previewLocale} selectedId={selected} replayCoverKey={replayCoverKey} onSelect={(id) => select(id, true)} />
     </Frame>
   );
   const Canvas = device === "mobile" ? (
