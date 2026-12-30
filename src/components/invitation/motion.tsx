@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from "react";
 
-export type ParticleKind = "petals" | "lotus" | "romduol" | "butterflies" | "hearts" | "sakura" | "lanterns" | "sparkles" | "gold" | "stars" | "confetti" | "leaves" | "none";
+export type ParticleKind = "petals" | "lotus" | "romduol" | "butterflies" | "hearts" | "sakura" | "lanterns" | "sparkles" | "snow" | "fireflies" | "gold" | "stars" | "confetti" | "leaves" | "none";
 export type MotionLevel = "full" | "subtle" | "off";
 
 /** Deterministic pseudo-random (same on server and client). */
@@ -82,6 +82,15 @@ export function ButterflyShape({ color }: { color: string }) {
 function PetalShape({ color, kind }: { color: string; kind: ParticleKind }) {
   if (kind === "leaves")
     return <svg viewBox="-10 -16 20 32" width="100%" height="100%"><path d="M0 -15 C 9 -8, 9 8, 0 15 C -9 8, -9 -8, 0 -15Z" fill={color} /><path d="M0 -13 V13" stroke="rgba(255,255,255,.45)" strokeWidth="1" /></svg>;
+  if (kind === "snow")
+    return (
+      <svg viewBox="-14 -14 28 28" width="100%" height="100%" aria-hidden>
+        {[0, 60, 120].map((deg) => (
+          <path key={deg} d="M0 -12 V12 M-3 -8 L0 -5 L3 -8 M-3 8 L0 5 L3 8" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none" transform={`rotate(${deg})`} />
+        ))}
+        <circle cx="0" cy="0" r="2" fill={color} />
+      </svg>
+    );
   if (kind === "sakura")
     return (
       <svg viewBox="-14 -14 28 28" width="100%" height="100%" aria-hidden>
@@ -141,7 +150,7 @@ export function Ambient({ kind, level, colors, contained }: { kind: ParticleKind
     return () => { if (!w.requestIdleCallback) window.clearTimeout(id); };
   }, []);
   if (!mounted || kind === "none" || level === "off") return null;
-  const count = { petals: 16, lotus: 10, romduol: 12, butterflies: 12, hearts: 14, sakura: 16, lanterns: 10, sparkles: 24, gold: 26, stars: 34, confetti: 26, leaves: 14 }[kind] * (level === "subtle" ? 0.45 : 1);
+  const count = { petals: 16, lotus: 10, romduol: 12, butterflies: 12, hearts: 14, sakura: 16, lanterns: 10, sparkles: 24, snow: 24, fireflies: 22, gold: 26, stars: 34, confetti: 26, leaves: 14 }[kind] * (level === "subtle" ? 0.45 : 1);
   const pos = contained ? "absolute" : "fixed";
   return (
     <div aria-hidden className={`inv-particles pointer-events-none ${pos} inset-0 z-[5] overflow-hidden`}>
@@ -239,7 +248,28 @@ export function Ambient({ kind, level, colors, contained }: { kind: ParticleKind
             </span>
           );
         }
-        const size = kind === "lotus" || kind === "romduol" || kind === "sakura" ? 18 + r2 * 14 : kind === "leaves" ? 12 + r2 * 12 : 12 + r2 * 13;
+        if (kind === "fireflies") {
+          const size = 4 + r2 * 4.5;
+          return (
+            <span
+              key={i}
+              style={{
+                position: "absolute",
+                left,
+                bottom: `${(r3 * 65).toFixed(2)}%`,
+                width: size,
+                height: size,
+                borderRadius: "50%",
+                background: color,
+                boxShadow: `0 0 ${size * 3.5}px ${size * 1.4}px ${color}`,
+                ["--o" as string]: (0.65 + r4 * 0.35).toFixed(2),
+                ["--sw" as string]: `${((r1 - 0.5) * 120).toFixed(0)}px`,
+                animation: `inv-rise ${(9 + r2 * 9).toFixed(2)}s ease-in-out ${(-r3 * 16).toFixed(2)}s infinite, inv-twinkle ${(2 + r4 * 2.5).toFixed(2)}s ease-in-out infinite`,
+              }}
+            />
+          );
+        }
+        const size = kind === "snow" ? 12 + r2 * 10 : kind === "lotus" || kind === "romduol" || kind === "sakura" ? 18 + r2 * 14 : kind === "leaves" ? 12 + r2 * 12 : 12 + r2 * 13;
         return (
           <span key={i} style={{ position: "absolute", left, top: 0, width: size, height: size, opacity: 0.55 + r4 * 0.4, ["--r" as string]: `${(180 + r3 * 360).toFixed(0)}deg`, animation: `inv-fall ${(kind === "lotus" ? 16 : 11) + r2 * 9}s linear ${(-r3 * 22).toFixed(2)}s infinite` }}>
             <span style={{ display: "block", width: "100%", height: "100%", ["--sw" as string]: `${(20 + r1 * 30).toFixed(0)}px`, animation: `inv-sway ${(2.6 + r4 * 2.6).toFixed(2)}s ease-in-out infinite alternate` }}>

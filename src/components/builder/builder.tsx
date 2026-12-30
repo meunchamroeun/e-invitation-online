@@ -11,7 +11,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createStore, useStore } from "zustand";
 import {
-  ArrowLeft, Ban, BookOpen, Bot, Check, ChevronDown, CloudOff, Columns2, Copy, Eye, EyeOff, Flame, Flower2, GripVertical, Heart, History as HistoryIcon, Layers, Leaf, Loader2, MailOpen, Monitor, Music, Palette, PartyPopper, Pencil, Play, Plus, Redo2, RotateCcw, Smartphone, Sparkles, Star, Tablet, Trash2, Undo2, AlertTriangle, Wand2,
+  ArrowLeft, Ban, BookOpen, Bot, Check, ChevronDown, CloudOff, Columns2, Copy, Eye, EyeOff, Flame, Flower2, Gem, Gift, GripVertical, Heart, History as HistoryIcon, Image as ImageIcon, Layers, Leaf, Loader2, MailOpen, Monitor, Music, Palette, PartyPopper, Pencil, Play, Plus, Redo2, RotateCcw, ScrollText, Smartphone, Snowflake, Sparkles, Star, Tablet, Trash2, Undo2, AlertTriangle, Wand2,
 } from "lucide-react";
 import type { InvitationDoc, Section, SectionType } from "@/features/invitations/doc";
 import { SECTION_LABELS, SECTION_TYPES, blankSection } from "@/features/invitations/doc";
@@ -492,6 +492,10 @@ function BuilderEditor(props: BuilderProps) {
                 ["curtains", L("វាំងននសូត្រ", "Silk Curtains"), Wand2],
                 ["envelope", L("ស្រោមសំបុត្រ", "Envelope"), MailOpen],
                 ["book", L("បើកសៀវភៅ", "Book Folio"), BookOpen],
+                ["scroll", L("រមូរសាស្ត្រា", "Royal Scroll"), ScrollText],
+                ["ribbon", L("ខ្សែបូរមាស", "Silk Ribbon"), Gift],
+                ["polaroid", L("ស៊ុមរូបអនុស្សាវរីយ៍", "Photo Frame"), ImageIcon],
+                ["prism", L("កញ្ចក់ពេជ្រ 3D", "Crystal Prism"), Gem],
                 ["blossom", L("ផ្ការីក & ពន្លឺ", "Blossom Arch"), Flower2],
                 ["fade", L("រលាយទន់ភ្លន់", "Minimal Glass"), Eye],
               ] as const).map(([val, label, Icon]) => {
@@ -558,6 +562,8 @@ function BuilderEditor(props: BuilderProps) {
               ["sakura", L("ផ្កាសាគូរ៉ា", "Sakura"), Flower2],
               ["lanterns", L("គោមភ្លើង", "Lanterns"), Flame],
               ["sparkles", L("ពន្លឺពេជ្រ", "Sparkles"), Sparkles],
+              ["snow", L("ព្រិលធ្លាក់", "Snowflakes"), Snowflake],
+              ["fireflies", L("អំពិលអំពែក", "Fireflies"), Sparkles],
               ["gold", L("ធូលីមាស", "Gold dust"), Sparkles],
               ["stars", L("ផ្កាយភ្លឺ", "Stars"), Star],
               ["confetti", L("ក្រដាសពណ៌", "Confetti"), PartyPopper],

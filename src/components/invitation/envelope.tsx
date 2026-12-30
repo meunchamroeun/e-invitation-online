@@ -7,7 +7,7 @@ import { ChanFlower, ChanPatternBg, GoldCorner, GoldDivider, KbachDivider, Kbach
 import { ButterflyShape } from "./motion";
 import { Photo } from "./photo";
 
-export type OpenStyle = "auto" | "scratch" | "archgate" | "gatefold" | "curtains" | "envelope" | "book" | "blossom" | "fade";
+export type OpenStyle = "auto" | "scratch" | "archgate" | "gatefold" | "curtains" | "envelope" | "book" | "scroll" | "ribbon" | "polaroid" | "prism" | "blossom" | "fade";
 
 const SCRATCH_SLUGS = new Set(["navy-scratch", "crimson-lovestory", "ivory-scratch-lite", "champagne-scratch"]);
 
@@ -469,6 +469,25 @@ export function Envelope({
         tl.to(sealRing.current, { scale: 1.6, opacity: 0, duration: 0.5, ease: "power2.out", force3D: true }, 0)
           .to(centerCard.current, { transformOrigin: "left center", rotateY: -112, xPercent: -8, opacity: 0, duration: 1.4, ease: "power3.inOut", force3D: true }, 0.1)
           .to(overlay.current, { opacity: 0, duration: 0.65, ease: "sine.inOut" }, 1.15);
+      } else if (effectiveStyle === "scroll") {
+        tl.to(sealRing.current, { scale: 1.5, opacity: 0, duration: 0.45, ease: "power2.out", force3D: true }, 0)
+          .to(leftDoor.current, { y: -150, opacity: 0, duration: 1.15, ease: "power3.inOut", force3D: true }, 0.1)
+          .to(rightDoor.current, { y: 150, opacity: 0, duration: 1.15, ease: "power3.inOut", force3D: true }, 0.1)
+          .to(centerCard.current, { scaleY: 1.2, opacity: 0, duration: 1.0, ease: "power2.inOut", force3D: true }, 0.22)
+          .to(overlay.current, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 1.05);
+      } else if (effectiveStyle === "ribbon") {
+        tl.to(sealRing.current, { scale: 1.7, rotation: 35, opacity: 0, duration: 0.55, ease: "power2.out", force3D: true }, 0)
+          .to(leftDoor.current, { xPercent: -115, opacity: 0, duration: 1.1, ease: "power3.inOut", force3D: true }, 0.16)
+          .to(rightDoor.current, { xPercent: 115, opacity: 0, duration: 1.1, ease: "power3.inOut", force3D: true }, 0.16)
+          .to(centerCard.current, { scale: 1.08, opacity: 0, duration: 0.85, ease: "power2.inOut", force3D: true }, 0.3)
+          .to(overlay.current, { opacity: 0, duration: 0.65, ease: "sine.inOut" }, 1.0);
+      } else if (effectiveStyle === "polaroid") {
+        tl.to(centerCard.current, { rotation: 0, y: -45, scale: 1.14, opacity: 0, duration: 1.1, ease: "power3.inOut", force3D: true }, 0.05)
+          .to(overlay.current, { opacity: 0, duration: 0.75, ease: "sine.inOut" }, 0.75);
+      } else if (effectiveStyle === "prism") {
+        tl.to(sealRing.current, { scale: 2.2, rotation: 24, opacity: 0, duration: 0.8, ease: "power2.out", force3D: true }, 0)
+          .to(centerCard.current, { scale: 1.48, rotation: 10, opacity: 0, duration: 1.1, ease: "power3.inOut", force3D: true }, 0.08)
+          .to(overlay.current, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 0.85);
       } else if (effectiveStyle === "blossom") {
         tl.to(sealRing.current, { scale: 2.8, opacity: 0, duration: 0.95, ease: "power2.out", force3D: true }, 0)
           .to(centerCard.current, { scale: 1.24, opacity: 0, duration: 0.95, ease: "power2.out", force3D: true }, 0.1)
@@ -879,6 +898,189 @@ export function Envelope({
             </div>
           </div>
         </>
+      ) : effectiveStyle === "scroll" ? (
+        /* ROYAL KHMER PARCHMENT SCROLL (Top & bottom gold-capped wooden rollers unfurling) */
+        <div className="relative z-10 mx-4 flex w-full max-w-[355px] flex-col items-center">
+          {/* Top Carved Gold Roller */}
+          <div
+            ref={leftDoor}
+            className="relative z-20 flex h-7 w-full items-center justify-between rounded-full px-1 shadow-lg will-change-transform"
+            style={{ background: "linear-gradient(180deg, #6E4523 0%, #3F240F 100%)", border: "1px solid rgba(235,199,124,0.75)" }}
+          >
+            <span className="h-5 w-5 rounded-full shadow-inner" style={{ background: "radial-gradient(circle at 35% 35%, #FCE6A6, #A67428)" }} />
+            <span className="h-1 flex-1 mx-2 rounded-full bg-[#EBC77C]/40" />
+            <span className="h-5 w-5 rounded-full shadow-inner" style={{ background: "radial-gradient(circle at 35% 35%, #FCE6A6, #A67428)" }} />
+          </div>
+          {/* Antique Parchment Body */}
+          <div
+            ref={centerCard}
+            className="relative -my-2 flex w-[90%] flex-col items-center px-6 py-10 text-center shadow-[0_24px_60px_-14px_rgba(40,22,8,0.45)] will-change-transform"
+            style={{
+              background: "linear-gradient(180deg, #F6E9D2 0%, #FFF8EC 50%, #F4E4C8 100%)",
+              borderLeft: "2px solid rgba(182,138,69,0.55)",
+              borderRight: "2px solid rgba(182,138,69,0.55)",
+            }}
+          >
+            <span ref={sealRing} style={{ color: "#9C6B2F" }}><ChanFlower size={28} /></span>
+            <p className="mt-2 text-xs font-medium tracking-widest text-[#7A4A2E]">{kicker}</p>
+            <h1 className="mt-2 text-2xl leading-[1.7] text-[#4A2B13] sm:text-[1.75rem]" style={{ fontFamily: "var(--inv-display)" }}>
+              {names}
+            </h1>
+            <div className="my-2 text-[#B68A45]"><KbachDivider width={170} /></div>
+            {guestLine ? (
+              <p className="mt-1 max-w-full truncate rounded-md border border-[#B68A45]/45 bg-[#FFFDF8] px-4 py-1 text-xs leading-[1.9] text-[#4A2B13]" style={{ fontFamily: "var(--inv-display)" }}>
+                {guestLine}
+              </p>
+            ) : null}
+            <button
+              ref={btn}
+              type="button"
+              disabled={opening}
+              onClick={open}
+              className="mt-5 w-full max-w-[205px] rounded-full px-7 py-2.5 text-sm font-semibold text-white shadow-md transition-transform duration-200 hover:scale-[1.03] active:scale-95"
+              style={{ background: "linear-gradient(135deg, #7A4A2E 0%, #B68A45 100%)", fontFamily: "var(--inv-body)" }}
+            >
+              {button}
+            </button>
+            <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="mt-2 text-xs text-[#7A4A2E]/75 underline underline-offset-4 hover:opacity-100">
+              {skipLabel}
+            </button>
+          </div>
+          {/* Bottom Carved Gold Roller */}
+          <div
+            ref={rightDoor}
+            className="relative z-20 flex h-7 w-full items-center justify-between rounded-full px-1 shadow-lg will-change-transform"
+            style={{ background: "linear-gradient(180deg, #6E4523 0%, #3F240F 100%)", border: "1px solid rgba(235,199,124,0.75)" }}
+          >
+            <span className="h-5 w-5 rounded-full shadow-inner" style={{ background: "radial-gradient(circle at 35% 35%, #FCE6A6, #A67428)" }} />
+            <span className="h-1 flex-1 mx-2 rounded-full bg-[#EBC77C]/40" />
+            <span className="h-5 w-5 rounded-full shadow-inner" style={{ background: "radial-gradient(circle at 35% 35%, #FCE6A6, #A67428)" }} />
+          </div>
+        </div>
+      ) : effectiveStyle === "ribbon" ? (
+        /* LUXURY SILK RIBBON & BOW GIFT BOX */
+        <>
+          <div ref={leftDoor} aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/2 will-change-transform" style={{ background: "linear-gradient(180deg, #FAF4EA 0%, #EFE2CD 100%)" }}>
+            <div className="absolute inset-x-0 top-1/2 h-9 -translate-y-1/2 shadow-md" style={{ background: "linear-gradient(180deg, #EED089 0%, #C6934B 52%, #EED089 100%)" }} />
+          </div>
+          <div ref={rightDoor} aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/2 will-change-transform" style={{ background: "linear-gradient(180deg, #FAF4EA 0%, #EFE2CD 100%)" }}>
+            <div className="absolute inset-x-0 top-1/2 h-9 -translate-y-1/2 shadow-md" style={{ background: "linear-gradient(180deg, #EED089 0%, #C6934B 52%, #EED089 100%)" }} />
+          </div>
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-9 -translate-x-1/2 shadow-md" style={{ background: "linear-gradient(90deg, #EED089 0%, #C6934B 52%, #EED089 100%)" }} />
+          <div ref={centerCard} className="relative z-10 mx-4 flex w-full max-w-[330px] flex-col items-center text-center will-change-transform">
+            <div className="rounded-2xl border border-[#C6934B]/60 bg-white/92 px-7 py-7 shadow-[0_28px_65px_-16px_rgba(40,22,8,0.38)] backdrop-blur-md">
+              <div ref={sealRing} onClick={open} className="mx-auto mb-3 flex h-16 w-16 cursor-pointer items-center justify-center rounded-full shadow-lg transition-transform hover:scale-110" style={{ background: "linear-gradient(135deg, #F6DC97 0%, #B68A45 100%)" }}>
+                <WaxSeal size={58} color={e.seal} initials={initials} />
+              </div>
+              <p className="text-xs font-medium tracking-wider" style={{ color: "var(--inv-primary)" }}>{kicker}</p>
+              <h1 className="mt-1.5 text-2xl leading-[1.65]" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-primary)" }}>{names}</h1>
+              {guestLine ? (
+                <p className="mt-2.5 max-w-full truncate rounded-full border border-[#C6934B]/40 bg-[#FAF4EA] px-4 py-1 text-xs leading-[1.9]" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-ink)" }}>
+                  {guestLine}
+                </p>
+              ) : null}
+              <button
+                ref={btn}
+                type="button"
+                disabled={opening}
+                onClick={open}
+                className="mt-5 w-full rounded-full px-7 py-2.5 text-sm font-medium text-white shadow-md transition-transform hover:scale-[1.03] active:scale-95"
+                style={{ background: "linear-gradient(135deg, var(--inv-primary), #C6934B)", fontFamily: "var(--inv-body)" }}
+              >
+                {button}
+              </button>
+              <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="mt-2 block w-full text-xs underline underline-offset-4 opacity-70 hover:opacity-100" style={{ color: "var(--inv-muted)" }}>
+                {skipLabel}
+              </button>
+            </div>
+          </div>
+        </>
+      ) : effectiveStyle === "polaroid" ? (
+        /* FLOATING VINTAGE POLAROID / KEEPSAKE PHOTO FRAME */
+        <div className="relative z-10 mx-4 flex w-full max-w-[335px] flex-col items-center">
+          <div
+            ref={centerCard}
+            className="relative w-full -rotate-2 rounded-lg bg-[#FFFDF9] p-4 pb-7 text-center shadow-[0_32px_75px_-16px_rgba(20,12,6,0.52)] ring-1 ring-black/10 will-change-transform"
+          >
+            {/* Tiny Gold Pin Seal at top */}
+            <div ref={sealRing} className="mx-auto -mt-7 mb-2 flex h-10 w-10 items-center justify-center rounded-full shadow-md" style={{ background: "linear-gradient(135deg, #F6DC97, #B68A45)" }}>
+              <span className="text-xs font-bold text-[#3B2310]">{initials || "✦"}</span>
+            </div>
+            {/* Square Keepsake Portrait */}
+            <div onClick={open} className="relative aspect-[4/4.2] w-full cursor-pointer overflow-hidden rounded-sm bg-[#EFE8DC] shadow-inner">
+              {photo === "placeholder:curtains-cover" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/templates/champagne-curtains/cover.jpg" alt={names} className="h-full w-full object-cover object-[center_20%]" />
+              ) : photo ? (
+                <Photo src={photo} alt={names} label="" className="object-[center_20%]" />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center" style={{ background: "var(--inv-bg)" }}>
+                  <ChanFlower size={46} />
+                </div>
+              )}
+            </div>
+            {/* Handwritten-feel Caption Area */}
+            <p className="mt-4 text-[11px] font-medium tracking-widest uppercase text-[#8A7560]">{kicker}</p>
+            <h1 className="mt-1 text-2xl leading-[1.6]" style={{ fontFamily: "var(--inv-display)", color: "#2D221A" }}>{names}</h1>
+            {guestLine ? (
+              <p className="mt-1 max-w-full truncate text-xs leading-[1.9] text-[#6B5744]" style={{ fontFamily: "var(--inv-display)" }}>{guestLine}</p>
+            ) : null}
+            <div className="mt-4 flex flex-col items-center gap-1.5">
+              <button
+                ref={btn}
+                type="button"
+                disabled={opening}
+                onClick={open}
+                className="w-full max-w-[200px] rounded-full px-7 py-2.5 text-sm font-medium text-white shadow-md transition-transform hover:scale-[1.03] active:scale-95"
+                style={{ background: "linear-gradient(135deg, var(--inv-primary), var(--inv-accent))", fontFamily: "var(--inv-body)" }}
+              >
+                {button}
+              </button>
+              <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="text-xs text-[#8A7560] underline underline-offset-4 hover:text-[#2D221A]">
+                {skipLabel}
+              </button>
+            </div>
+          </div>
+          <div ref={leftDoor} className="hidden" />
+          <div ref={rightDoor} className="hidden" />
+        </div>
+      ) : effectiveStyle === "prism" ? (
+        /* DIAMOND CRYSTAL PRISM 3D COVER */
+        <div className="relative z-10 mx-4 flex flex-col items-center justify-center">
+          <div ref={sealRing} aria-hidden className="pointer-events-none absolute h-[340px] w-[340px] max-w-[88vw] max-h-[88vw] rotate-45 rounded-3xl border border-[#F6D68B]/45 shadow-[0_0_50px_rgba(246,214,139,0.28)]" />
+          <div
+            ref={centerCard}
+            className="relative flex min-h-[430px] w-[335px] max-w-[88vw] flex-col items-center justify-center px-8 py-12 text-center backdrop-blur-xl will-change-transform"
+            style={{
+              background: "linear-gradient(155deg, rgba(255,252,246,0.92) 0%, rgba(247,237,220,0.88) 100%)",
+              clipPath: "polygon(50% 0%, 96% 18%, 96% 82%, 50% 100%, 4% 82%, 4% 18%)",
+              boxShadow: "0 30px 70px rgba(30,15,5,0.45)",
+            }}
+          >
+            <span style={{ color: "var(--inv-accent)" }}><ChanFlower size={26} /></span>
+            <p className="mt-2 text-[11px] font-semibold tracking-widest uppercase" style={{ color: "var(--inv-primary)" }}>{kicker}</p>
+            <h1 className="mt-2 text-2xl leading-[1.65]" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-primary)" }}>{names}</h1>
+            <div className="my-2" style={{ color: "var(--inv-accent)" }}><GoldDivider width={140} /></div>
+            {guestLine ? (
+              <p className="mt-1 max-w-[220px] truncate py-0.5 text-xs leading-[1.9]" style={{ fontFamily: "var(--inv-display)", color: "var(--inv-ink)" }}>{guestLine}</p>
+            ) : null}
+            <button
+              ref={btn}
+              type="button"
+              disabled={opening}
+              onClick={open}
+              className="mt-5 rounded-full px-8 py-2.5 text-sm font-medium text-white shadow-lg transition-transform hover:scale-[1.04] active:scale-95"
+              style={{ background: "linear-gradient(135deg, var(--inv-primary), var(--inv-accent))", fontFamily: "var(--inv-body)" }}
+            >
+              {button}
+            </button>
+            <button type="button" onClick={() => { if (!active.current) onOpenedEarly(); finish(); }} className="mt-2 text-xs underline underline-offset-4 opacity-70 hover:opacity-100" style={{ color: "var(--inv-muted)" }}>
+              {skipLabel}
+            </button>
+          </div>
+          <div ref={leftDoor} className="hidden" />
+          <div ref={rightDoor} className="hidden" />
+        </div>
       ) : effectiveStyle === "blossom" ? (
         /* 5. LUMINOUS ORBITAL HALO MEDALLION (Full-bleed circular ring — no rectangular card!) */
         <div className="relative z-10 mx-4 flex flex-col items-center text-center">

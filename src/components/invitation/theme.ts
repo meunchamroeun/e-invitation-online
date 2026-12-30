@@ -92,6 +92,8 @@ export function particleColors(kind: string, p: Palette): string[] {
     case "sakura": return ["#F9C5D1", "#FADCE4", "#F29CB0", "#FFF0F4"];
     case "lanterns": return ["#FFB84D", "#FFD27D", "#F48C2E", "#FFE7A8"];
     case "sparkles": return ["#FFFFFF", p.accent, "#F9E29C"];
+    case "snow": return ["#FFFFFF", "#EEF6FF", "#DCEBFF"];
+    case "fireflies": return ["#FFE680", "#FFB84D", "#FFF6B8"];
     case "gold": return [p.accent, `color-mix(in oklab, ${p.accent} 60%, white)`];
     case "stars": return ["#FFFFFF", p.accent];
     case "confetti": return [p.primary, p.accent, "#4BA3A0", "#8A5CC2"];
