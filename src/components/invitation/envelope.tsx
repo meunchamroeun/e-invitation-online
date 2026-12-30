@@ -600,7 +600,7 @@ export function Envelope({
             <div className="relative z-10 mt-4 flex aspect-[4/1] w-full max-w-[250px] items-center justify-center px-7">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/templates/champagne-curtains/name-frame.png" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
-              <p className="relative z-10 truncate text-xs text-[#364153] sm:text-[13px]" style={{ fontFamily: "var(--inv-display)" }}>
+              <p className="relative z-10 max-w-full truncate py-1 text-xs leading-[1.9] text-[#364153] sm:text-[13px]" style={{ fontFamily: "var(--inv-display)" }}>
                 {guestLine}
               </p>
             </div>

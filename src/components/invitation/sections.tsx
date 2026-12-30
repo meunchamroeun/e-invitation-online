@@ -685,7 +685,7 @@ function HeroSection({ s, ctx }: { s: Extract<Section, { type: "hero" }>; ctx: C
               <svg aria-hidden viewBox="0 0 24 24" className="inv-float absolute bottom-1 right-2 h-3.5 w-3.5 text-[#F6B931]">
                 <path fill="currentColor" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" />
               </svg>
-              <p className="relative z-10 truncate text-[15px] text-[#364153] sm:text-base" style={display}>
+              <p className="relative z-10 max-w-full truncate py-1 text-[15px] leading-[1.9] text-[#364153] sm:text-base" style={display}>
                 {guestLabel}
               </p>
             </div>

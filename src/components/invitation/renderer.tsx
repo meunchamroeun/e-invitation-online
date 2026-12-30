@@ -88,7 +88,7 @@ export function InvitationRenderer(props: RendererProps) {
 
   const cover = doc.sections.find((s) => s.type === "cover" && !s.hidden);
   const visible = doc.sections.filter((s) => !s.hidden || mode === "editor");
-  const guestLine = guest ? `${ctx.d.dear} ${[guest.honorific, guest.name].filter(Boolean).join(" ")}` : ctx.d.guestOf;
+  const guestLine = guest ? [guest.honorific, guest.name].filter(Boolean).join(" ") : ctx.d.guestOf;
 
   const namesForInitials = cover && cover.type === "cover" ? cover.data.names.en : "";
   const initials = namesForInitials.split(/[&,]| and /).map((x) => x.trim()[0]).filter(Boolean).slice(0, 2).join("·");
