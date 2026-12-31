@@ -21,6 +21,14 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
   const parsedDoc = InvitationDocSchema.safeParse(event.published ?? event.draft);
   const docLocale = parsedDoc.success ? parsedDoc.data.defaultLocale : locale;
   const eventNames = extractHeroNames(parsedDoc.success ? parsedDoc.data : null, docLocale, event.title);
+  const docData = parsedDoc.success ? parsedDoc.data : null;
+  const coverSec = docData?.sections.find((s) => s.type === "cover");
+  const heroSec = docData?.sections.find((s) => s.type === "hero");
+  const shareImage =
+    (docData?.shareImage && !docData.shareImage.startsWith("placeholder:") ? docData.shareImage : "") ||
+    (coverSec?.type === "cover" && coverSec.data.photo && !coverSec.data.photo.startsWith("placeholder:") ? coverSec.data.photo : "") ||
+    (heroSec?.type === "hero" && heroSec.data.photo && !heroSec.data.photo.startsWith("placeholder:") ? heroSec.data.photo : "") ||
+    "/templates/champagne-curtains/cover.jpg";
 
   const rows = guests.map((g) => ({
     id: g.id, fullName: g.fullName, khmerName: g.khmerName ?? "", honorific: g.honorific ?? "", phone: g.phone ?? "", email: g.email ?? "",
@@ -37,6 +45,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
       startsAt={event.startsAt?.toISOString() ?? null}
       timezone={event.timezone}
       venueName={event.venueName}
+      shareImage={shareImage}
       published={event.status === "published"}
       guests={rows}
       groups={groups.map((g) => ({ id: g.id, name: g.name }))}

@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
-import { Copy, Download, FileUp, Link2, Loader2, MoreHorizontal, Plus, QrCode, RefreshCw, Search, Send, Trash2, Users, Ban, Check, AlertTriangle } from "lucide-react";
+import { Copy, Download, FileUp, Link2, Loader2, MoreHorizontal, Plus, QrCode, RefreshCw, Search, Send, Share2, Trash2, Users, Ban, Check, AlertTriangle } from "lucide-react";
 import * as DM from "@radix-ui/react-dropdown-menu";
 import { Badge, Button, EmptyState, Field, Input, Select, Textarea, buttonClass } from "@/components/ui";
 import { Dialog } from "@/components/ui/dialog";
@@ -21,7 +21,7 @@ export type GuestRow = {
 const HONORIFICS = ["លោក", "លោកស្រី", "កញ្ញា", "អ្នកនាង", "ឯកឧត្តម", "លោកជំទាវ", "Mr.", "Mrs.", "Ms."];
 
 export function GuestManager({
-  eventId, eventTitle, eventType, startsAt, timezone, venueName, published, guests, groups, canEdit, locale,
+  eventId, eventTitle, eventType, startsAt, timezone, venueName, shareImage, published, guests, groups, canEdit, locale,
 }: {
   eventId: string;
   eventTitle: string;
@@ -29,6 +29,7 @@ export function GuestManager({
   startsAt: string | null;
   timezone: string;
   venueName: string | null;
+  shareImage: string;
   published: boolean;
   guests: GuestRow[];
   groups: { id: string; name: string }[];
@@ -45,6 +46,7 @@ export function GuestManager({
   const [qr, setQr] = useState<{ name: string; svg: string; link: string } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [sharingId, setSharingId] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [toast, setToast] = useState("");
 
@@ -88,6 +90,37 @@ export function GuestManager({
   async function showQr(g: GuestRow) {
     if (!g.link) return;
     setQr({ name: g.fullName, link: g.link, svg: await QRCode.toString(g.link, { type: "svg", margin: 1 }) });
+  }
+  async function shareWithCover(g: GuestRow) {
+    if (!g.link) return;
+    setSharingId(g.id);
+    const message = `${shareText(g)}\n${g.link}`;
+    try {
+      await navigator.clipboard.writeText(message).catch(() => {});
+      const res = await fetch(shareImage);
+      const blob = await res.blob();
+      const ext = blob.type.includes("png") ? "png" : blob.type.includes("webp") ? "webp" : "jpg";
+      const file = new File([blob], `invitation-cover.${ext}`, { type: blob.type || "image/jpeg" });
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({ files: [file], title: eventTitle, text: message });
+        setToast(L("បានបើកផ្ទាំងចែករំលែកជាមួយរូបក្រប ✓", "Opened share sheet with cover image ✓"));
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `invitation-cover.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setToast(L("បានចម្លងសារ + ទាញយករូបក្របសម្រាប់ Messenger ✓", "Copied message + downloaded cover for Messenger ✓"));
+      }
+    } catch (e) {
+      if ((e as { name?: string })?.name !== "AbortError") {
+        setToast(L("បានចម្លងសារ និងតំណ ✓", "Copied message & link ✓"));
+      }
+    } finally {
+      setSharingId(null);
+      setTimeout(() => setToast(""), 3200);
+    }
   }
   const shareText = (g: GuestRow) =>
     buildInvitationShareContent({
@@ -195,6 +228,15 @@ export function GuestManager({
                       <div className="flex gap-1">
                         <button onClick={() => copy(`${shareText(g)}\n${g.link!}`, g.id, L("បានចម្លងសារ និងតំណ ✓", "Copied message & link ✓"))} className="inline-flex h-8 items-center gap-1 rounded-full border border-line-2 px-2.5 text-xs hover:border-ink/40" title={L("ចម្លងសារ និងតំណ", "Copy message & link")}>
                           {copied === g.id ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}<span className="hidden xl:inline">{copied === g.id ? L("បានចម្លង", "Copied") : L("ចម្លង", "Copy")}</span>
+                        </button>
+                        <button
+                          onClick={() => void shareWithCover(g)}
+                          disabled={sharingId === g.id}
+                          className="inline-flex h-8 items-center gap-1 rounded-full border border-[#0084FF]/40 bg-[#0084FF]/8 px-2.5 text-xs font-medium text-[#0084FF] hover:border-[#0084FF]"
+                          title={L("ចែករំលែកជាមួយរូបក្រប (Messenger / ទូរស័ព្ទ)", "Share with cover image (Messenger / Mobile)")}
+                        >
+                          {sharingId === g.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+                          <span className="hidden xl:inline">{L("រូប+តំណ", "Share")}</span>
                         </button>
                         <a href={`https://t.me/share/url?url=${encodeURIComponent(g.link)}&text=${encodeURIComponent(shareText(g))}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-2 text-[#229ED9] hover:border-[#229ED9]" title="Telegram"><Send className="h-3.5 w-3.5" /></a>
                         <button onClick={() => showQr(g)} className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-2 hover:border-ink/40" title="QR"><QrCode className="h-3.5 w-3.5" /></button>
