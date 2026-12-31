@@ -91,35 +91,28 @@ export function GuestManager({
     if (!g.link) return;
     setQr({ name: g.fullName, link: g.link, svg: await QRCode.toString(g.link, { type: "svg", margin: 1 }) });
   }
-  async function shareWithCover(g: GuestRow) {
+  async function shareToMessenger(g: GuestRow) {
     if (!g.link) return;
     setSharingId(g.id);
-    const message = `${shareText(g)}\n${g.link}`;
+    const title = `${[g.honorific, g.khmerName || g.fullName].filter(Boolean).join(" ")} · ${eventTitle}`;
     try {
-      await navigator.clipboard.writeText(message).catch(() => {});
-      const res = await fetch(shareImage);
-      const blob = await res.blob();
-      const ext = blob.type.includes("png") ? "png" : blob.type.includes("webp") ? "webp" : "jpg";
-      const file = new File([blob], `invitation-cover.${ext}`, { type: blob.type || "image/jpeg" });
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-        await navigator.share({ files: [file], title: eventTitle, text: message });
-        setToast(L("បានបើកផ្ទាំងចែករំលែកជាមួយរូបក្រប ✓", "Opened share sheet with cover image ✓"));
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        // Pure URL share triggers iOS/Android Messenger Share Extension to render the full cover-photo link card!
+        await navigator.share({ title, url: g.link });
+        setToast(L("បានបើកផ្ទាំងចែករំលែកជាកាត Messenger ✓", "Opened Messenger card share sheet ✓"));
       } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `invitation-cover.${ext}`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setToast(L("បានចម្លងសារ + ទាញយករូបក្របសម្រាប់ Messenger ✓", "Copied message + downloaded cover for Messenger ✓"));
+        await navigator.clipboard.writeText(g.link).catch(() => {});
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(g.link)}`, "_blank", "noopener,noreferrer");
+        setToast(L("បានចម្លងតំណ និងបើក Facebook Share ✓", "Copied link & opened Facebook Share ✓"));
       }
     } catch (e) {
       if ((e as { name?: string })?.name !== "AbortError") {
-        setToast(L("បានចម្លងសារ និងតំណ ✓", "Copied message & link ✓"));
+        await navigator.clipboard.writeText(g.link).catch(() => {});
+        setToast(L("បានចម្លងតំណ ✓", "Copied link ✓"));
       }
     } finally {
       setSharingId(null);
-      setTimeout(() => setToast(""), 3200);
+      setTimeout(() => setToast(""), 3000);
     }
   }
   const shareText = (g: GuestRow) =>
@@ -230,13 +223,13 @@ export function GuestManager({
                           {copied === g.id ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}<span className="hidden xl:inline">{copied === g.id ? L("បានចម្លង", "Copied") : L("ចម្លង", "Copy")}</span>
                         </button>
                         <button
-                          onClick={() => void shareWithCover(g)}
+                          onClick={() => void shareToMessenger(g)}
                           disabled={sharingId === g.id}
                           className="inline-flex h-8 items-center gap-1 rounded-full border border-[#0084FF]/40 bg-[#0084FF]/8 px-2.5 text-xs font-medium text-[#0084FF] hover:border-[#0084FF]"
-                          title={L("ចែករំលែកជាមួយរូបក្រប (Messenger / ទូរស័ព្ទ)", "Share with cover image (Messenger / Mobile)")}
+                          title={L("ផ្ញើជាកាតរូបក្របទៅ Messenger", "Share as Messenger cover card")}
                         >
                           {sharingId === g.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
-                          <span className="hidden xl:inline">{L("រូប+តំណ", "Share")}</span>
+                          <span className="hidden xl:inline">{L("Messenger", "Messenger")}</span>
                         </button>
                         <a href={`https://t.me/share/url?url=${encodeURIComponent(g.link)}&text=${encodeURIComponent(shareText(g))}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-2 text-[#229ED9] hover:border-[#229ED9]" title="Telegram"><Send className="h-3.5 w-3.5" /></a>
                         <button onClick={() => showQr(g)} className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-2 hover:border-ink/40" title="QR"><QrCode className="h-3.5 w-3.5" /></button>

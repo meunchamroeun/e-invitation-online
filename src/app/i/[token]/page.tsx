@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   const absImg = rawImg.startsWith("http") ? rawImg : `${base}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
 
   const ogDesc = share.ogDescription.replace(/\s*\n+\s*/g, " · ");
+  const cardTitle = `${share.ogTitle} · ${data.event.title}`;
   return {
     title: `${share.ogTitle} · ${namesOrTitle}`,
     description: ogDesc,
@@ -50,13 +51,13 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
       type: "website",
       url: pageUrl,
       siteName: "ធៀបអនឡាញ · Theab Online",
-      title: share.ogTitle,
+      title: cardTitle,
       description: ogDesc,
-      images: [{ url: absImg, secureUrl: absImg, type: "image/jpeg", alt: share.ogTitle }],
+      images: [{ url: absImg, secureUrl: absImg, type: "image/jpeg", alt: cardTitle }],
     },
     twitter: {
       card: "summary_large_image",
-      title: share.ogTitle,
+      title: cardTitle,
       description: ogDesc,
       images: [absImg],
     },
