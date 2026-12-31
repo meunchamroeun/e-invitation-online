@@ -12,7 +12,8 @@ import { InviteUnavailable } from "@/components/invitation/unavailable";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
-  const data = await loadGuestInvitation((await params).token);
+  const { token } = await params;
+  const data = await loadGuestInvitation(token);
   if (!data) {
     return { title: "Invitation", robots: { index: false, follow: false }, referrer: "no-referrer" };
   }
@@ -28,15 +29,35 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
     timezone: data.event.timezone,
     venueName: data.event.venueName,
   });
+  const base = (process.env.APP_URL || "https://e-invitation-online.ice-tea.me").replace(/\/$/, "");
+  const pageUrl = `${base}/i/${token}`;
+  const coverSec = data.doc.sections.find((s) => s.type === "cover");
+  const heroSec = data.doc.sections.find((s) => s.type === "hero");
+  const rawImg =
+    (data.doc.shareImage && !data.doc.shareImage.startsWith("placeholder:") ? data.doc.shareImage : "") ||
+    (coverSec?.type === "cover" && coverSec.data.photo && !coverSec.data.photo.startsWith("placeholder:") ? coverSec.data.photo : "") ||
+    (heroSec?.type === "hero" && heroSec.data.photo && !heroSec.data.photo.startsWith("placeholder:") ? heroSec.data.photo : "") ||
+    "/templates/champagne-curtains/cover.jpg";
+  const absImg = rawImg.startsWith("http") ? rawImg : `${base}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
+
   return {
     title: `${share.ogTitle} · ${namesOrTitle}`,
     description: share.ogDescription,
     robots: { index: false, follow: false },
     referrer: "no-referrer",
     openGraph: {
+      type: "website",
+      url: pageUrl,
+      siteName: "ធៀបអនឡាញ · Theab Online",
       title: share.ogTitle,
       description: share.ogDescription,
-      images: data.doc.shareImage?.startsWith("/api/media/") ? [data.doc.shareImage] : undefined,
+      images: [{ url: absImg, secureUrl: absImg, width: 1200, height: 630, alt: share.ogTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: share.ogTitle,
+      description: share.ogDescription,
+      images: [absImg],
     },
   };
 }

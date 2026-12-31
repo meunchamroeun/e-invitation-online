@@ -22,7 +22,8 @@ const loadPublicEvent = cache(async (slug: string) => {
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const data = await loadPublicEvent((await params).slug);
+  const { slug } = await params;
+  const data = await loadPublicEvent(slug);
   if (!data) return {};
   const locale = data.doc.defaultLocale;
   const namesOrTitle = extractHeroNames(data.doc, locale, data.ev.title);
@@ -34,13 +35,33 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     timezone: data.ev.timezone,
     venueName: data.ev.venueName,
   });
+  const base = (process.env.APP_URL || "https://e-invitation-online.ice-tea.me").replace(/\/$/, "");
+  const pageUrl = `${base}/e/${slug}`;
+  const coverSec = data.doc.sections.find((s) => s.type === "cover");
+  const heroSec = data.doc.sections.find((s) => s.type === "hero");
+  const rawImg =
+    (data.doc.shareImage && !data.doc.shareImage.startsWith("placeholder:") ? data.doc.shareImage : "") ||
+    (coverSec?.type === "cover" && coverSec.data.photo && !coverSec.data.photo.startsWith("placeholder:") ? coverSec.data.photo : "") ||
+    (heroSec?.type === "hero" && heroSec.data.photo && !heroSec.data.photo.startsWith("placeholder:") ? heroSec.data.photo : "") ||
+    "/templates/champagne-curtains/cover.jpg";
+  const absImg = rawImg.startsWith("http") ? rawImg : `${base}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
+
   return {
     title: namesOrTitle,
     description: share.ogDescription,
     openGraph: {
+      type: "website",
+      url: pageUrl,
+      siteName: "ធៀបអនឡាញ · Theab Online",
       title: share.ogTitle,
       description: share.ogDescription,
-      images: data.doc.shareImage?.startsWith("/api/media/") ? [data.doc.shareImage] : undefined,
+      images: [{ url: absImg, secureUrl: absImg, width: 1200, height: 630, alt: share.ogTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: share.ogTitle,
+      description: share.ogDescription,
+      images: [absImg],
     },
   };
 }
