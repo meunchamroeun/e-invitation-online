@@ -14,13 +14,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // Guest invitation links are bearer credentials: never index, never leak via referrer, never cache publicly.
+      // Guest invitation links: block Google indexing while allowing social link-preview crawlers (Messenger/Telegram).
       {
         source: "/i/:token*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "X-Robots-Tag", value: "noindex, nofollow" },
-          { key: "Cache-Control", value: "private, no-store" },
+          { key: "X-Robots-Tag", value: "googlebot: noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-cache" },
         ],
       },
     ];
