@@ -23,7 +23,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const base: Record<string, string> = {
     "Content-Type": a.mime,
     "Accept-Ranges": "bytes",
-    "Cache-Control": "public, max-age=31536000, immutable",
+    "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+    "CDN-Cache-Control": "public, s-maxage=31536000, immutable",
+    "Vercel-CDN-Cache-Control": "public, s-maxage=31536000, immutable",
     "Access-Control-Allow-Origin": "*",
     ETag: `"${a.sha256.slice(0, 32)}"`,
     "X-Content-Type-Options": "nosniff",

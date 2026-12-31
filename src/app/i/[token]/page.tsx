@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   return {
     title: `${share.ogTitle} · ${namesOrTitle}`,
     description: share.ogDescription,
-    robots: { index: false, follow: false },
+    robots: { googleBot: { index: false, follow: false } },
     referrer: "no-referrer",
     openGraph: {
       type: "website",
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
       siteName: "ធៀបអនឡាញ · Theab Online",
       title: share.ogTitle,
       description: share.ogDescription,
-      images: [{ url: absImg, secureUrl: absImg, width: 1200, height: 630, alt: share.ogTitle }],
+      images: [{ url: absImg, secureUrl: absImg, type: "image/jpeg", width: 1200, height: 630, alt: share.ogTitle }],
     },
     twitter: {
       card: "summary_large_image",
