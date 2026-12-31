@@ -70,7 +70,7 @@ export function AdminShell({ name, email, avatarUrl, children }: { name: string;
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 border-b border-[#e7e1d5] bg-[#fffdf8]/90 backdrop-blur-md">
+        <header className="sticky top-0 z-20 border-b border-[#e7e1d5] bg-[#fffdf8]/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
           <div className="mx-auto flex min-h-14 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-7 lg:min-h-16 lg:px-9">
             <div className="flex items-center gap-2 text-[13px]">
               <ShieldCheck aria-hidden="true" size={17} className="shrink-0 text-[#86622f]" />

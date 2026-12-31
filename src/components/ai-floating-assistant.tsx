@@ -85,7 +85,7 @@ export function AiFloatingAssistant({ locale }: { locale: "km" | "en" }) {
         whileTap={{ scale: 0.94 }}
         aria-label={L("បើកជំនួយការ AI", "Open AI Assistant")}
         title={L("ជំនួយការ AI", "AI Assistant")}
-        className="fixed right-4 bottom-4 z-50 grid size-12 place-items-center rounded-full border border-[#3d312a] bg-[#241c19] text-[#ead7b6] shadow-xl transition-colors hover:bg-[#332722] lg:right-5 lg:bottom-5"
+        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 grid size-12 place-items-center rounded-full border border-[#3d312a] bg-[#241c19] text-[#ead7b6] shadow-xl transition-colors hover:bg-[#332722] lg:right-5 lg:bottom-5"
       >
         <Bot className="h-5 w-5" aria-hidden="true" />
       </motion.button>

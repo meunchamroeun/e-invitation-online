@@ -676,9 +676,9 @@ function BuilderEditor(props: BuilderProps) {
   const iconBtn = "flex h-9 w-9 items-center justify-center rounded-full text-ink-2 hover:bg-black/5 disabled:opacity-30";
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#ECE9E3]">
+    <div className="fixed inset-0 z-50 flex h-dvh flex-col bg-[#ECE9E3]">
       {/* Toolbar */}
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-white px-2 sm:px-3">
+      <header className="flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-line bg-white px-2 pt-[env(safe-area-inset-top)] sm:px-3">
         <Link href={`/dashboard/events/${props.eventId}`} className={iconBtn} aria-label={L("ត្រឡប់", "Back")}><ArrowLeft className="h-4 w-4" /></Link>
         <p className="hidden max-w-[180px] truncate text-sm font-semibold md:block">{props.eventTitle}</p>
         <div className="mx-1 hidden h-5 w-px bg-line md:block" />
@@ -740,7 +740,7 @@ function BuilderEditor(props: BuilderProps) {
       </div>
 
       {/* Mobile: one view at a time */}
-      <div className="min-h-0 flex-1 overflow-y-auto bg-white lg:hidden">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white lg:hidden">
         {mobileView === "preview" ? <div className="h-full bg-[#ECE9E3]">{Canvas}</div> : mobileView === "sections" ? SectionsPanel : mobileView === "theme" ? <>{ThemePanel}{VersionsPanel}</> : mobileView === "ai" ? <AiBuilderPanel eventId={props.eventId} locale={props.locale} doc={doc} onApplyDoc={set} /> : PropsPanel}
       </div>
       <nav className="grid shrink-0 grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
@@ -757,7 +757,7 @@ function BuilderEditor(props: BuilderProps) {
         whileTap={{ scale: 0.94 }}
         aria-label={L("បើកជំនួយការ AI", "Open AI Assistant")}
         title={L("ជំនួយការ AI", "AI Assistant")}
-        className="fixed right-4 bottom-20 z-50 grid size-12 place-items-center rounded-full border border-[#3d312a] bg-[#241c19] text-[#ead7b6] shadow-xl transition-colors hover:bg-[#332722] lg:right-5 lg:bottom-5"
+        className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 grid size-12 place-items-center rounded-full border border-[#3d312a] bg-[#241c19] text-[#ead7b6] shadow-xl transition-colors hover:bg-[#332722] lg:right-5 lg:bottom-5"
       >
         <Bot className="h-5 w-5" aria-hidden="true" />
       </motion.button>

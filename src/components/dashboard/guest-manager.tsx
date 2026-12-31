@@ -290,7 +290,7 @@ export function GuestManager({
 
       <ImportDialog open={importOpen} onOpenChange={setImportOpen} eventId={eventId} L={L} onDone={(n) => { setImportOpen(false); setToast(L(`បាននាំចូល ${n} នាក់`, `Imported ${n} guests`)); router.refresh(); }} />
 
-      {toast ? <div role="status" className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-sm text-white shadow-lift">{toast}</div> : null}
+      {toast ? <div role="status" className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-[60] -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-sm text-white shadow-lift">{toast}</div> : null}
       {pending ? <Loader2 className="fixed bottom-6 right-6 h-5 w-5 animate-spin text-gold" /> : null}
       <span className="hidden"><Link2 /></span>
     </div>

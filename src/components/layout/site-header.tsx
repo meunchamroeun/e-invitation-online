@@ -26,7 +26,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary["nav"]; loca
     { href: "/#faq", label: t.faq },
   ];
   return (
-    <header className={cn("sticky top-0 z-40 transition-[background,border,backdrop-filter]", scrolled ? "border-b border-line bg-paper/85 backdrop-blur-md" : "border-b border-transparent")}>
+    <header className={cn("sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background,border,backdrop-filter]", scrolled ? "border-b border-line bg-paper/85 backdrop-blur-md" : "border-b border-transparent")}>
       <div className="container-x flex h-16 items-center gap-6">
         <Link href="/" aria-label="Home"><Logo /></Link>
         <nav className="hidden flex-1 items-center gap-1 lg:flex">
