@@ -46,21 +46,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     "/templates/champagne-curtains/cover.jpg";
   const absImg = rawImg.startsWith("http") ? rawImg : `${base}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
 
+  const ogDesc = share.ogDescription.replace(/\s*\n+\s*/g, " · ");
   return {
     title: namesOrTitle,
-    description: share.ogDescription,
+    description: ogDesc,
     openGraph: {
       type: "website",
       url: pageUrl,
       siteName: "ធៀបអនឡាញ · Theab Online",
       title: share.ogTitle,
-      description: share.ogDescription,
-      images: [{ url: absImg, secureUrl: absImg, width: 1200, height: 630, alt: share.ogTitle }],
+      description: ogDesc,
+      images: [{ url: absImg, secureUrl: absImg, type: "image/jpeg", alt: share.ogTitle }],
     },
     twitter: {
       card: "summary_large_image",
       title: share.ogTitle,
-      description: share.ogDescription,
+      description: ogDesc,
       images: [absImg],
     },
   };

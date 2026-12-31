@@ -40,9 +40,10 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
     "/templates/champagne-curtains/cover.jpg";
   const absImg = rawImg.startsWith("http") ? rawImg : `${base}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
 
+  const ogDesc = share.ogDescription.replace(/\s*\n+\s*/g, " · ");
   return {
     title: `${share.ogTitle} · ${namesOrTitle}`,
-    description: share.ogDescription,
+    description: ogDesc,
     robots: { googleBot: { index: false, follow: false } },
     referrer: "no-referrer",
     openGraph: {
@@ -50,13 +51,13 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
       url: pageUrl,
       siteName: "ធៀបអនឡាញ · Theab Online",
       title: share.ogTitle,
-      description: share.ogDescription,
-      images: [{ url: absImg, secureUrl: absImg, type: "image/jpeg", width: 1200, height: 630, alt: share.ogTitle }],
+      description: ogDesc,
+      images: [{ url: absImg, secureUrl: absImg, type: "image/jpeg", alt: share.ogTitle }],
     },
     twitter: {
       card: "summary_large_image",
       title: share.ogTitle,
-      description: share.ogDescription,
+      description: ogDesc,
       images: [absImg],
     },
   };
